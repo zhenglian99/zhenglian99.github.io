@@ -25,7 +25,7 @@ const sections = [
 const Resume = () => (
   <Main
     title="Resume"
-    description="Michael D'Angelo's Resume. Arthena, Matroid, YC, Skeptical Investments, Stanford ICME, Planet Labs, and Facebook."
+    description="Zheng Lian's Resume. Stanford CS and NVIDIA SWE."
   >
     <article className="post" id="resume">
       <header>
