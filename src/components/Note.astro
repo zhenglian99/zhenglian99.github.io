@@ -4,4 +4,4 @@
 interface Props { n: number | string }
 const { n } = Astro.props;
 ---
-<sup class="snr">{n}</sup><span class="sn"><sup>{n}</sup><slot /></span>
+<sup class="snr" aria-hidden="true">{n}</sup><span class="sn" role="note"><sup aria-hidden="true">{n}</sup><span class="vh"> Note {n}: </span><slot /></span>

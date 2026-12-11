@@ -5,13 +5,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
+const ALLOW = new Set(['[sic]']); // bracketed text that is real copy
 const found = [];
 for (const file of walk('dist').filter((f) => f.endsWith('.html'))) {
-  const text = readFileSync(file, 'utf8')
-    .replace(/<(script|style|pre|code)\b[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&#?\w+;/g, ' ');
-  for (const m of text.matchAll(/\[[^\[\]\n]{3,}\]/g)) found.push(`${relative('dist', file)}: ${m[0]}`);
+  const html = readFileSync(file, 'utf8');
+  // Copy that lives in attributes (meta descriptions, alt text, labels) is checked too.
+  const attrs = [...html.matchAll(/\s(?:content|alt|title|aria-label)="([^"]*)"/g)].map((m) => m[1]).join(' ');
+  const text = (html.replace(/<(script|style|pre|code|kbd|samp)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, '') + ' ' + attrs).replace(/&#?\w+;/g, ' ');
+  // A placeholder may be hard-wrapped over several lines.
+  for (const m of text.matchAll(/\[[^\[\]]{3,300}\]/g)) {
+    const hit = m[0].replace(/\s+/g, ' ');
+    if (!ALLOW.has(hit)) found.push(`${relative('dist', file)}: ${hit}`);
+  }
 }
 if (!found.length) {
   console.log('check-placeholders: no placeholders left');

@@ -19,8 +19,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 <Base title={title} description={description} type="article" current="Writing" short>
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
-    <Section as="article" zh="札记" first labelledby="etitle">
-      <div style="padding-top:clamp(4px,1vw,28px)">
+    <Section as="article" zh="札记" first labelledby="etitle" bodyClass="lead">
+      <div>
         <p class="lab meta"><time datetime={iso(date)}>{longDate(date)}</time> · {readingTime(entry.body)} min read</p>
         <h1 class="ttl" id="etitle">{title}</h1>
         <p class="deck">{description}</p>
@@ -32,7 +32,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
         {(older || newer) && (
           <nav class="pn" aria-label="More writing">
             {older ? <a href={`/writing/${older.id}/`}><span class="lab">Previous</span><span class="t">{older.data.title}</span></a> : <span></span>}
-            {newer && <a class="next" href={`/writing/${newer.id}/`}><span class="lab">Next</span><span class="t">{newer.data.title}</span></a>}
+            {newer ? <a class="next" href={`/writing/${newer.id}/`}><span class="lab">Next</span><span class="t">{newer.data.title}</span></a> : <span></span>}
           </nav>
         )}
       </div>

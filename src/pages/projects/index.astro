@@ -5,7 +5,7 @@ import Plate from '../../components/Plate.astro';
 import { projects as getProjects } from '../../lib/content';
 const projects = await getProjects();
 ---
-<Base title="Projects" description="Things Zheng Lian has built, with notes on each." current="Projects" index short>
+<Base title="Projects" description="Things Zheng Lian has built, with notes on each." current="Projects" index short noindex={projects.length === 0}>
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
     <Section zh="营造" first label="Projects">
@@ -14,8 +14,8 @@ const projects = await getProjects();
         <p class="empty">Notes on projects will appear here.</p>
       ) : (
         <>
-          <Plate entry={projects[0]} n={1} featured solo={projects.length === 1} />
-          {projects.length > 1 && <div class="pair">{projects.slice(1).map((p, i) => <Plate entry={p} n={i + 2} />)}</div>}
+          <Plate entry={projects[0]} n={1} featured solo={projects.length === 1} level={2} />
+          {projects.length > 1 && <div class="pair">{projects.slice(1).map((p, i) => <Plate entry={p} n={i + 2} level={2} />)}</div>}
         </>
       )}
     </Section>

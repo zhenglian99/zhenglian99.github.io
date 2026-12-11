@@ -20,8 +20,8 @@ const linkList = (['code', 'demo', 'paper'] as const).filter((k) => links[k]).ma
 <Base title={title} description={summary} type="article" current="Projects" short>
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
-    <Section as="article" zh="营造" first labelledby="ptitle">
-      <div style="padding-top:clamp(4px,1vw,28px)">
+    <Section as="article" zh="营造" first labelledby="ptitle" bodyClass="lead">
+      <div>
         <p class="lab meta">Plate {roman(n)} · Project</p>
         <h1 class="ttl" id="ptitle">{title}</h1>
         <p class="deck">{summary}</p>
@@ -35,8 +35,8 @@ const linkList = (['code', 'demo', 'paper'] as const).filter((k) => links[k]).ma
         </table>
         {cover ? (
           <figure class="fig">
-            <div class="mount"><Image src={cover} alt={coverAlt} widths={[700, 1000, 1400]} sizes="(min-width: 1200px) 1000px, 100vw" loading="eager" /></div>
-            {caption && <figcaption><span class="mono">FIG. 1</span>{caption}</figcaption>}
+            <div class="mount"><Image src={cover} alt={coverAlt} widths={[700, 1000, 1400]} sizes="(min-width: 1200px) 1000px, 100vw" priority /></div>
+            {caption && <figcaption><span class="mono">FIG. 1</span> {caption}</figcaption>}
           </figure>
         ) : entry.data.draft && <Figure label="Project image or screenshot" caption={caption} />}
         <div class="article"><Content components={{ Note, Figure }} /></div>
@@ -46,7 +46,7 @@ const linkList = (['code', 'demo', 'paper'] as const).filter((k) => links[k]).ma
         </div>
         <nav class="pn" aria-label="More projects">
           <a href="/projects/"><span class="lab">All projects</span><span class="t">Back to the index</span></a>
-          {next && <a class="next" href={`/projects/${next.id}/`}><span class="lab">Plate {roman(n + 1)}</span><span class="t">{next.data.title}</span></a>}
+          {next ? <a class="next" href={`/projects/${next.id}/`}><span class="lab">Plate {roman(n + 1)}</span><span class="t">{next.data.title}</span></a> : <span></span>}
         </nav>
       </div>
     </Section>

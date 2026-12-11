@@ -3,8 +3,9 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { roman } from '../lib/content';
-interface Props { entry: CollectionEntry<'projects'>; n: number; featured?: boolean; solo?: boolean }
-const { entry, n, featured = false, solo = false } = Astro.props;
+interface Props { entry: CollectionEntry<'projects'>; n: number; featured?: boolean; solo?: boolean; level?: 2 | 3 }
+const { entry, n, featured = false, solo = false, level = 3 } = Astro.props;
+const H = level === 2 ? 'h2' : 'h3';
 const { title, summary, year, stack, cover, coverAlt = '' } = entry.data;
 const href = `/projects/${entry.id}/`;
 const ratio = featured ? '4 / 3' : '3 / 2';
@@ -12,11 +13,11 @@ const ratio = featured ? '4 / 3' : '3 / 2';
 {featured ? (
   <article class:list={['feat', { solo }]}>
     <div class="mount">
-      {cover ? <Image src={cover} alt={coverAlt} widths={[560, 840, 1120]} sizes="(min-width: 1200px) 560px, 100vw" /> : <div class="slot" style={`aspect-ratio:${ratio}`}>Project image</div>}
+      {cover ? <Image src={cover} alt={coverAlt} widths={[560, 840, 1120]} sizes="(min-width: 1200px) 560px, (min-width: 861px) 45vw, 100vw" /> : <div class="slot" style={`aspect-ratio:${ratio}`}>Project image</div>}
     </div>
     <div>
       <p class="lab">Plate {roman(n)} · {year}</p>
-      <h3 class="pt"><a href={href}>{title}</a></h3>
+      <H class="pt"><a href={href}>{title}</a></H>
       <p class="pdesc">{summary}</p>
       {stack.length > 0 && <p class="stack">{stack.join(' · ')}</p>}
       <a class="more" href={href}>Read the notes<span class="vh"> on {title}</span></a>
@@ -25,10 +26,10 @@ const ratio = featured ? '4 / 3' : '3 / 2';
 ) : (
   <article>
     <div class="mount">
-      {cover ? <Image src={cover} alt={coverAlt} widths={[480, 720, 960]} sizes="(min-width: 1200px) 470px, 100vw" /> : <div class="slot" style={`aspect-ratio:${ratio}`}>Project image</div>}
+      {cover ? <Image src={cover} alt={coverAlt} widths={[480, 720, 960]} sizes="(min-width: 1200px) 470px, (min-width: 800px) 43vw, 100vw" /> : <div class="slot" style={`aspect-ratio:${ratio}`}>Project image</div>}
     </div>
     <p class="lab">Plate {roman(n)} · {year}</p>
-    <h3 class="pt s"><a href={href}>{title}</a></h3>
+    <H class="pt s"><a href={href}>{title}</a></H>
     <p class="pdesc">{summary}</p>
     {stack.length > 0 && <p class="stack">{stack.join(' · ')}</p>}
   </article>

@@ -5,7 +5,7 @@ import Toc from '../../components/Toc.astro';
 import { writing as getWriting } from '../../lib/content';
 const essays = await getWriting();
 ---
-<Base title="Writing" description="Essays and notes by Zheng Lian." current="Writing" index short>
+<Base title="Writing" description="Essays and notes by Zheng Lian." current="Writing" index short noindex={essays.length === 0}>
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
     <Section zh="札记" first label="Writing">

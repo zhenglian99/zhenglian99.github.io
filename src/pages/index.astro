@@ -18,7 +18,6 @@ const teaching = experience.filter((e) => e.group === 'teaching');
 const schools = (await getCollection('education')).map((e) => e.data);
 const projects = (await getProjects()).slice(0, 3);
 const essays = (await getWriting()).slice(0, 3);
-const [user, domain] = site.email.split('@');
 ---
 <Base>
   <div class="top">
@@ -29,7 +28,7 @@ const [user, domain] = site.email.split('@');
         <div class="tpl">
           <p class="one">{site.tagline}</p>
           <p class="links">
-            <a href={`mailto:${site.email}`}>{user}<wbr />@{domain}</a>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
             <a href={site.github.url}>GitHub</a>
             <a href={site.linkedin.url}>LinkedIn</a>
           </p>

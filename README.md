@@ -38,7 +38,8 @@ npm run check     # types and content schemas
 
 **In MDX**, two components are available without importing them:
 - `<Note n={1}>…</Note>` puts a red-ink margin note beside the sentence it follows.
-- `<Figure src={…} caption="…" />` sets a framed, numbered figure.
+- `<Figure src={shot} alt="…" caption="…" n={2} />` sets a framed, numbered figure. Import the picture at the top of the MDX file (`import shot from '../../assets/…/shot.png'`) and number figures with `n`. On a project page with a cover, the cover is already FIG. 1.
+- A published project needs `cover` and `coverAlt`; keep `draft: true` until it has a picture.
 
 ## Still to write
 

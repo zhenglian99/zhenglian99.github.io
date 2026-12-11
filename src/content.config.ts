@@ -44,7 +44,11 @@ const projects = defineCollection({
       /** Plate order: 1 is the featured project. */
       order: z.number().default(99),
       draft: z.boolean().default(false),
-    }),
+    })
+      .refine((d) => d.draft || (d.cover && d.coverAlt?.trim()), {
+        message: 'A published project needs cover and coverAlt (keep draft: true until it has a picture)',
+        path: ['cover'],
+      }),
 });
 
 const writing = defineCollection({
