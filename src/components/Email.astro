@@ -1,0 +1,11 @@
+---
+// The email address, never written out whole: the HTML holds the two halves, CSS draws the @,
+// and a few lines in Base.astro turn it into a working mailto link (with a real @ for copying).
+// Without JavaScript the link goes to the contact section instead.
+import { site } from '../data/site';
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+const rev = (s: string) => [...s].reverse().join('');
+const { user, domain } = site.email;
+---
+<a class:list={['em', cls]} href="/#contact" data-u={rev(user)} data-d={rev(domain)}>{user}<span class="at" aria-hidden="true"></span><span class="vh"> at </span>{domain}</a>

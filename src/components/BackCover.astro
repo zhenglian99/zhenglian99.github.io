@@ -2,6 +2,7 @@
 // The ink back cover: how to write, where else to find me, and the colophon.
 import Section from './Section.astro';
 import Seal from './Seal.astro';
+import Email from './Email.astro';
 import { site } from '../data/site';
 interface Props { short?: boolean }
 const { short = false } = Astro.props;
@@ -12,13 +13,13 @@ const { short = false } = Astro.props;
       {short ? (
         <>
           <h2 class="lab" style="margin-bottom:14px">Contact</h2>
-          <p class="wt">Write to me at <a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p class="wt">Write to me at <Email /></p>
         </>
       ) : (
         <>
           <h2 class="lab" style="margin-bottom:18px">Contact</h2>
           <p class="wt">Write to me at</p>
-          <a class="mail" href={`mailto:${site.email}`}>{site.email}</a>
+          <Email class="mail" />
         </>
       )}
       <p class="elsewhere" style={short ? 'margin-top:12px' : undefined}>
@@ -27,7 +28,7 @@ const { short = false } = Astro.props;
       </p>
       <div class="colo"><div>
         <Seal />
-        <p><span class="lab">Colophon</span> Set in Newsreader and Noto Serif SC, with IBM Plex Mono for dates, codes and labels. Built with Astro and served by GitHub Pages. &copy; {new Date().getFullYear()} Zheng Lian.</p>
+        <p><span class="lab">Colophon</span> Set in Crimson Pro and Xuandong Kaishu (<span lang="zh-Hans">玄冬楷书</span>), with IBM Plex Mono for dates, codes and labels. Built with Astro and served by GitHub Pages. &copy; {new Date().getFullYear()} Zheng Lian.</p>
         <a href="#top">Back to top</a>
       </div></div>
     </Section>

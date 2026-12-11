@@ -60,15 +60,23 @@ The site went live without these, so add them when you have the words:
 ## Fonts
 
 All fonts are self-hosted from `src/assets/fonts/`, under the SIL Open Font License (licence texts alongside):
-- **Newsreader:** a text cut at optical size 16 and a display cut at 72.
-- **IBM Plex Mono:** weights 400 and 500.
-- **Noto Serif SC 500:** cut to the 15 Chinese characters the site uses, about 4.5 KB.
 
-After you add a new Chinese character, re-cut the subset (requires `pip install "fonttools[woff]"`):
+- **Crimson Pro:** a 300 display cut for the name and large headings, and 400 roman and italic for text.
+- **Xuandong Kaishu (玄冬楷书):** a brush regular script for the Chinese section labels, cut to the characters the site uses (about 10 KB).
+- **IBM Plex Mono:** weights 400 and 500, copied unmodified from Google Fonts because its licence reserves the name "Plex".
+
+After you add a new Chinese character, re-cut the subset (requires `pip install "fonttools[woff]"` and the Xuandong Kaishu release file):
 
 ```bash
-python3 scripts/subset_fonts.py --noto-serif-sc NotoSerifSC[wght].ttf
+python3 scripts/subset_fonts.py --zh XuandongKaishu.ttf
 ```
+
+## Email address
+
+The address is kept out of the HTML so address harvesters don't pick it up:
+- `src/data/site.ts` holds it in two halves.
+- `src/components/Email.astro` writes the halves with a CSS-drawn @.
+- A few lines at the end of `src/layouts/Base.astro` assemble the real `mailto:` link in the browser.
 
 ## Deploy
 

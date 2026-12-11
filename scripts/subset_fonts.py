@@ -5,21 +5,26 @@ The outputs are committed, so a normal build never runs this. Run it again when:
     (the build stops and names it: see scripts/check-glyphs.mjs), or
   * you want to re-cut the Latin faces.
 
-Chinese (needs only the Noto Serif SC source):
-  python3 scripts/subset_fonts.py --noto-serif-sc NotoSerifSC[wght].ttf
+Chinese labels only (needs the 玄冬楷书 Xuandong Kaishu source):
+  python3 scripts/subset_fonts.py --zh XuandongKaishu.ttf
 
 Everything:
-  python3 scripts/subset_fonts.py --noto-serif-sc NotoSerifSC[wght].ttf \
-      --newsreader-roman Newsreader[opsz,wght].ttf --newsreader-italic Newsreader-Italic[opsz,wght].ttf \
-      --plex-400 IBMPlexMono-Regular.ttf --plex-500 IBMPlexMono-Medium.ttf
+  python3 scripts/subset_fonts.py --zh XuandongKaishu.ttf \
+      --serif-roman CrimsonPro[wght].ttf --serif-italic CrimsonPro-Italic[wght].ttf \
+      --plex-400 <Google Fonts latin woff2, 400> --plex-500 <Google Fonts latin woff2, 500>
 
-Sources: Google Fonts (github.com/google/fonts, ofl/), all under the SIL Open Font License;
-the licence texts sit next to the outputs. Needs: pip install "fonttools[woff]==4.69.1"
+Sources, all under the SIL Open Font License (licence texts sit next to the outputs):
+  * Crimson Pro: github.com/google/fonts (ofl/crimsonpro). No reserved name, so it is cut to static instances.
+  * Xuandong Kaishu: github.com/Skr-ZERO/Xuandong-Kaishu (release v0.12). Cut to the characters the site uses.
+  * IBM Plex Mono: the Latin files Google Fonts serves, copied unmodified, because the licence reserves the name
+    "Plex" for modified versions.
+Needs: pip install "fonttools[woff]==4.69.1"
 """
 import argparse
 import io
 import pathlib
 import re
+import shutil
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -72,30 +77,30 @@ def cjk_used():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--noto-serif-sc', required=True, help='Noto Serif SC variable TTF')
-    ap.add_argument('--newsreader-roman')
-    ap.add_argument('--newsreader-italic')
-    ap.add_argument('--plex-400')
-    ap.add_argument('--plex-500')
+    ap.add_argument('--zh', required=True, help='Xuandong Kaishu TTF')
+    ap.add_argument('--serif-roman', help='Crimson Pro roman variable font')
+    ap.add_argument('--serif-italic', help='Crimson Pro italic variable font')
+    ap.add_argument('--plex-400', help='IBM Plex Mono 400, Latin woff2 as Google Fonts serves it')
+    ap.add_argument('--plex-500', help='IBM Plex Mono 500, Latin woff2 as Google Fonts serves it')
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
 
     chars = cjk_used()
-    # Song accent face: weight 500, only the characters the site uses.
-    write('noto-serif-sc-500-subset.woff2', cut(a.noto_serif_sc, [ord(c) for c in chars], {'wght': 500}, ['*']))
-    (OUT / 'noto-serif-sc-500-subset.txt').write_text(chars + '\n', encoding='utf-8')
+    # Chinese labels: only the characters the site uses.
+    write('xuandong-kaishu-subset.woff2', cut(a.zh, [ord(c) for c in chars], None, ['*']))
+    (OUT / 'xuandong-kaishu-subset.txt').write_text(chars + '\n', encoding='utf-8')
     print(f'{len(chars)} Chinese characters: {chars}')
 
-    if a.newsreader_roman:
-        # Text cut at optical size 16 for running text; display cut at 72 for the name and large heads.
-        write('newsreader-text-400.woff2', cut(a.newsreader_roman, LATIN, {'opsz': 16, 'wght': 400}))
-        write('newsreader-display-350.woff2', cut(a.newsreader_roman, LATIN, {'opsz': 72, 'wght': 350}))
-    if a.newsreader_italic:
-        write('newsreader-text-400-italic.woff2', cut(a.newsreader_italic, LATIN, {'opsz': 16, 'wght': 400}))
-    if a.plex_400:
-        write('ibm-plex-mono-400.woff2', cut(a.plex_400, LATIN))
-    if a.plex_500:
-        write('ibm-plex-mono-500.woff2', cut(a.plex_500, LATIN))
+    if a.serif_roman:
+        # Text cut for running text; a lighter display cut for the name and large heads.
+        write('crimson-pro-text-400.woff2', cut(a.serif_roman, LATIN, {'wght': 400}))
+        write('crimson-pro-display-300.woff2', cut(a.serif_roman, LATIN, {'wght': 300}))
+    if a.serif_italic:
+        write('crimson-pro-text-400-italic.woff2', cut(a.serif_italic, LATIN, {'wght': 400}))
+    for weight, src in (('400', a.plex_400), ('500', a.plex_500)):
+        if src:
+            shutil.copyfile(src, OUT / f'ibm-plex-mono-{weight}.woff2')
+            print(f'src/assets/fonts/ibm-plex-mono-{weight}.woff2  copied unmodified')
 
 
 if __name__ == '__main__':

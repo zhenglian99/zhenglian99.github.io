@@ -15,7 +15,7 @@ const hasPublished = (dir) =>
     .filter((f) => /^[^_].*\.mdx?$/.test(f))
     .some((f) => !/^draft:\s*true\s*$/m.test(readFileSync(`./src/content/${dir}/${f}`, 'utf8').split(/^---\s*$/m)[1] ?? ''));
 
-const song = ['Songti SC', 'STSong', 'Noto Serif CJK SC', 'Source Han Serif SC', 'SimSun', 'serif'];
+const zh = ['Kaiti SC', 'STKaiti', 'KaiTi', 'Noto Serif CJK SC', 'serif'];
 
 export default defineConfig({
   site: 'https://zhenglian99.github.io',
@@ -40,23 +40,23 @@ export default defineConfig({
   // Every face is self-hosted. The files are cut by scripts/subset_fonts.py.
   fonts: [
     {
-      name: 'Newsreader',
+      name: 'Crimson Pro',
       cssVariable: '--font-text',
       provider: fontProviders.local(),
       options: {
         variants: [
-          { src: ['./src/assets/fonts/newsreader-text-400.woff2'], weight: 400, style: 'normal' },
-          { src: ['./src/assets/fonts/newsreader-text-400-italic.woff2'], weight: 400, style: 'italic' },
+          { src: ['./src/assets/fonts/crimson-pro-text-400.woff2'], weight: 400, style: 'normal' },
+          { src: ['./src/assets/fonts/crimson-pro-text-400-italic.woff2'], weight: 400, style: 'italic' },
         ],
       },
       fallbacks: ['Georgia', 'serif'],
     },
     {
-      name: 'Newsreader Display',
+      name: 'Crimson Pro Display',
       cssVariable: '--font-display',
       provider: fontProviders.local(),
       options: {
-        variants: [{ src: ['./src/assets/fonts/newsreader-display-350.woff2'], weight: 350, style: 'normal' }],
+        variants: [{ src: ['./src/assets/fonts/crimson-pro-display-300.woff2'], weight: 300, style: 'normal' }],
       },
       fallbacks: ['Georgia', 'serif'],
     },
@@ -73,13 +73,14 @@ export default defineConfig({
       fallbacks: ['ui-monospace', 'monospace'],
     },
     {
-      name: 'Noto Serif SC Subset',
-      cssVariable: '--font-song',
+      // The Chinese section labels: a brush regular script, cut to the characters the site uses.
+      name: 'Xuandong Kaishu Subset',
+      cssVariable: '--font-zh',
       provider: fontProviders.local(),
       options: {
-        variants: [{ src: ['./src/assets/fonts/noto-serif-sc-500-subset.woff2'], weight: 500, style: 'normal' }],
+        variants: [{ src: ['./src/assets/fonts/xuandong-kaishu-subset.woff2'], weight: 400, style: 'normal' }],
       },
-      fallbacks: song,
+      fallbacks: zh,
       // Metric fallbacks are computed against Latin faces, which means nothing for Chinese.
       optimizedFallbacks: false,
     },

@@ -1,4 +1,6 @@
-Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+Xuandong Kaishu (玄冬楷书), version 0.12, https://github.com/Skr-ZERO/Xuandong-Kaishu
+The font's name table states: "This Font Software is licensed under the SIL Open Font License, Version 1.1."
+The release names no copyright holder or reserved font name. The file here is a subset of it.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

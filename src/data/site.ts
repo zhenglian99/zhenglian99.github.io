@@ -7,7 +7,8 @@ export const site = {
   title: 'Zheng Lian · Software Engineer',
   description: 'Zheng Lian is a software engineer at NVIDIA. Before that, computer science at Stanford.',
   tagline: 'I like building things.',
-  email: 'lianzheng1999@gmail.com',
+  // Kept in two parts so the address never appears whole in the source or the HTML (see Email.astro).
+  email: { user: 'zhengl', domain: 'cs.stanford.edu' },
   github: { url: 'https://github.com/zhenglian99', handle: 'zhenglian99' },
   linkedin: { url: 'https://www.linkedin.com/in/zheng-lian', handle: 'in/zheng-lian' },
 };

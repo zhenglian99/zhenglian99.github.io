@@ -7,6 +7,7 @@ import Seal from '../components/Seal.astro';
 import Ledger from '../components/Ledger.astro';
 import Plate from '../components/Plate.astro';
 import Toc from '../components/Toc.astro';
+import Email from '../components/Email.astro';
 import { Content as About } from '../data/about.md';
 import portrait from '../assets/portrait.jpg';
 import { site, facts, tools } from '../data/site';
@@ -28,7 +29,7 @@ const essays = (await getWriting()).slice(0, 3);
         <div class="tpl">
           <p class="one">{site.tagline}</p>
           <p class="links">
-            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <Email />
             <a href={site.github.url}>GitHub</a>
             <a href={site.linkedin.url}>LinkedIn</a>
           </p>
@@ -45,16 +46,18 @@ const essays = (await getWriting()).slice(0, 3);
   <Section id="about" zh="序">
     <h2 class="h2">About</h2>
     <div class="cols">
-      <div class="prose"><About /></div>
+      <div class="prose">
+        <About />
+        <div class="toolbox">
+          <p class="lab">Tools<span lang="zh-Hans">文房</span></p>
+          <ul class="tools" role="list">{tools.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
       <div class="aside">
         <figure class="portrait">
           <Picture src={portrait} formats={['avif', 'webp']} alt="Portrait of Zheng Lian" />
           <Seal />
         </figure>
-        <div class="toolbox">
-          <p class="lab">Tools<span lang="zh-Hans">文房</span></p>
-          <ul class="tools" role="list">{tools.map((t) => <li>{t}</li>)}</ul>
-        </div>
       </div>
     </div>
   </Section>
