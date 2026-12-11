@@ -1,0 +1,7 @@
+---
+// A red-ink margin note (zhupi). Use it inside a paragraph, right after the words it answers:
+//   …why the usual answer fell short.<Note n={1}>A caveat, or a source.</Note>
+interface Props { n: number | string }
+const { n } = Astro.props;
+---
+<sup class="snr">{n}</sup><span class="sn"><sup>{n}</sup><slot /></span>

@@ -1,0 +1,22 @@
+# The Education section on the home page.
+
+- id: stanford
+  school: Stanford University
+  degrees:
+    - degree: M.S., Computer Science
+      year: 2022
+    - degree: B.S., Computer Science
+      year: 2021
+  courses:
+    - code: CS 149
+      title: Parallel Computing
+    - code: CS 140
+      title: Operating Systems and Systems Programming
+    - code: CS 166
+      title: Data Structures
+    - code: CS 246
+      title: Mining Massive Data Sets
+    - code: CS 231n
+      title: Convolutional Neural Networks for Visual Recognition
+    - code: CS 224n
+      title: Natural Language Processing with Deep Learning

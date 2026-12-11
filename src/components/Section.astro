@@ -1,0 +1,19 @@
+---
+// One leaf of the book: a 1px ink rule, the fishtail, a vertical Song label and the content.
+import Fishtail from './Fishtail.astro';
+interface Props {
+  id?: string;
+  /** The vertical Chinese label, e.g. 履历. Decorative: screen readers skip it. */
+  zh: string;
+  first?: boolean;
+  label?: string;
+  as?: 'section' | 'article' | 'div';
+  labelledby?: string;
+  bodyClass?: string;
+}
+const { id, zh, first = false, label, as: Tag = 'section', labelledby, bodyClass = '' } = Astro.props;
+---
+<Tag id={id} class:list={['sec', { first }]} aria-label={label} aria-labelledby={labelledby}>
+  <div class="rail" aria-hidden="true" lang="zh-Hans"><Fishtail />{zh}</div>
+  <div class:list={['bd', bodyClass]}><slot /></div>
+</Tag>

@@ -1,0 +1,75 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Header from '../components/Header.astro';
+import BackCover from '../components/BackCover.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  current?: 'Projects' | 'Writing';
+  index?: boolean;
+  /** The shorter back cover, for project and essay pages. */
+  short?: boolean;
+}
+const { title, description = site.description, type = 'website', current, index, short = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4eee2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161d29" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} · Writing`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <Font cssVariable="--font-text" preload />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-song" />
+    <script is:inline>
+      try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="top" class="wrap">
+      <Header current={current} index={index} />
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+    <BackCover short={short} />
+    <script is:inline>
+      (function () {
+        var b = document.querySelector('.tgl'), r = document.documentElement;
+        if (!b) return;
+        function dark() { var t = r.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+        function sync() { b.setAttribute('aria-label', dark() ? 'Switch to light theme' : 'Switch to dark theme'); }
+        b.hidden = false; sync();
+        b.addEventListener('click', function () {
+          var t = dark() ? 'light' : 'dark';
+          r.dataset.theme = t;
+          try { localStorage.setItem('theme', t); } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
+  </body>
+</html>

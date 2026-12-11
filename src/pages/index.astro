@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Section from '../components/Section.astro';
+import Seal from '../components/Seal.astro';
+import Ledger from '../components/Ledger.astro';
+import Plate from '../components/Plate.astro';
+import Toc from '../components/Toc.astro';
+import { Content as About } from '../data/about.md';
+import portrait from '../assets/portrait.jpg';
+import { site, facts, tools } from '../data/site';
+import { projects as getProjects, writing as getWriting, keepCodes } from '../lib/content';
+
+const experience = (await getCollection('experience')).map((e) => e.data).sort((a, b) => b.start.localeCompare(a.start));
+const industry = experience.filter((e) => e.group === 'industry');
+const teaching = experience.filter((e) => e.group === 'teaching');
+const schools = (await getCollection('education')).map((e) => e.data);
+const projects = (await getProjects()).slice(0, 3);
+const essays = (await getWriting()).slice(0, 3);
+const [user, domain] = site.email.split('@');
+---
+<Base>
+  <div class="top">
+    <div class="frame" aria-hidden="true"></div>
+    <Section zh="卷首" first label="Introduction" bodyClass="tp">
+      <h1 class="name">Zheng Lian<Seal /></h1>
+      <div class="tprow">
+        <div class="tpl">
+          <p class="one">{site.tagline}</p>
+          <p class="links">
+            <a href={`mailto:${site.email}`}>{user}<wbr />@{domain}</a>
+            <a href={site.github.url}>GitHub</a>
+            <a href={site.linkedin.url}>LinkedIn</a>
+          </p>
+        </div>
+        <dl class="facts">
+          {facts.map((f) => (
+            <div><dt>{f.label}</dt><dd>{keepCodes(f.text)}{f.note && <span class="note">{f.note}</span>}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </Section>
+  </div>
+
+  <Section id="about" zh="序">
+    <h2 class="h2">About</h2>
+    <div class="cols">
+      <div class="prose"><About /></div>
+      <div class="aside">
+        <figure class="portrait">
+          <Picture src={portrait} formats={['avif', 'webp']} alt="Portrait of Zheng Lian" />
+          <Seal />
+        </figure>
+        <div class="toolbox">
+          <p class="lab">Tools<span lang="zh-Hans">文房</span></p>
+          <ul class="tools" role="list">{tools.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="experience" zh="履历">
+    <h2 class="h2">Experience</h2>
+    <Ledger id="t-industry" caption="Industry" rows={industry} />
+    <Ledger id="t-teaching" caption="Teaching and research" rows={teaching} next />
+  </Section>
+
+  <Section id="education" zh="求学">
+    <h2 class="h2">Education</h2>
+    {schools.map((s, i) => (
+      <div class="grid2 edu">
+        <div>
+          <h3 class="tcap" id={`t-school-${i}`}>{s.school}</h3>
+          <table class="led sm" aria-labelledby={`t-school-${i}`}>
+            <thead><tr><th scope="col" style="width:75%">Degree</th><th scope="col" style="width:25%">Year</th></tr></thead>
+            <tbody>{s.degrees.map((d) => <tr><td>{d.degree}</td><td class="d">{d.year}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <div>
+          <h3 class="tcap" id={`t-courses-${i}`}>Selected courses</h3>
+          <table class="led sm" aria-labelledby={`t-courses-${i}`}>
+            <thead><tr><th scope="col" style="width:18%">Course</th><th scope="col" style="width:82%">Title</th></tr></thead>
+            <tbody>{s.courses.map((c) => <tr><td class="d code">{keepCodes(c.code)}</td><td>{c.title}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+    ))}
+  </Section>
+
+  {projects.length > 0 && (
+    <Section id="projects" zh="营造">
+      <div class="hgrp"><h2 class="h2">Selected projects</h2><p class="aux"><a href="/projects/">All projects</a></p></div>
+      <Plate entry={projects[0]} n={1} featured solo={projects.length === 1} />
+      {projects.length > 1 && (
+        <div class="pair">{projects.slice(1).map((p, i) => <Plate entry={p} n={i + 2} />)}</div>
+      )}
+    </Section>
+  )}
+
+  {essays.length > 0 && (
+    <Section id="writing" zh="札记">
+      <div class="hgrp"><h2 class="h2">Writing</h2><p class="aux"><a href="/writing/">All writing</a><a href="/rss.xml">RSS</a></p></div>
+      <Toc entries={essays} />
+    </Section>
+  )}
+</Base>

@@ -1,0 +1,13 @@
+---
+// A mounted figure with a numbered caption. Without `src` it draws an empty slot (for drafts).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src?: ImageMetadata; alt?: string; caption?: string; n?: number; ratio?: string; label?: string; class?: string }
+const { src, alt = '', caption, n = 1, ratio = '16 / 9', label = 'Figure', class: cls } = Astro.props;
+---
+<figure class:list={['fig', cls]}>
+  <div class="mount">
+    {src ? <Image src={src} alt={alt} widths={[700, 1000, 1400]} sizes="(min-width: 1200px) 1000px, 100vw" /> : <div class="slot" style={`aspect-ratio:${ratio}`}>{label}</div>}
+  </div>
+  {caption && <figcaption><span class="mono">FIG. {n}</span>{caption}</figcaption>}
+</figure>

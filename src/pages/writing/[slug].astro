@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import Seal from '../../components/Seal.astro';
+import Note from '../../components/Note.astro';
+import Figure from '../../components/Figure.astro';
+import { writing as getWriting, longDate, readingTime } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const all = await getWriting(); // newest first
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, newer: all[i - 1] ?? null, older: all[i + 1] ?? null } }));
+}
+const { entry, newer, older } = Astro.props;
+const { title, description, date, updated, tags } = entry.data;
+const { Content } = await render(entry);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+<Base title={title} description={description} type="article" current="Writing" short>
+  <div class="top">
+    <div class="frame" aria-hidden="true"></div>
+    <Section as="article" zh="札记" first labelledby="etitle">
+      <div style="padding-top:clamp(4px,1vw,28px)">
+        <p class="lab meta"><time datetime={iso(date)}>{longDate(date)}</time> · {readingTime(entry.body)} min read</p>
+        <h1 class="ttl" id="etitle">{title}</h1>
+        <p class="deck">{description}</p>
+        <div class="article"><Content components={{ Note, Figure }} /></div>
+        <div class="end">
+          <Seal />
+          <p>{tags.length > 0 && <>Filed under {tags.join(', ')} · </>}{updated ? <>Updated <time datetime={iso(updated)}>{longDate(updated)}</time></> : <time datetime={iso(date)}>{longDate(date)}</time>}</p>
+        </div>
+        {(older || newer) && (
+          <nav class="pn" aria-label="More writing">
+            {older ? <a href={`/writing/${older.id}/`}><span class="lab">Previous</span><span class="t">{older.data.title}</span></a> : <span></span>}
+            {newer && <a class="next" href={`/writing/${newer.id}/`}><span class="lab">Next</span><span class="t">{newer.data.title}</span></a>}
+          </nav>
+        )}
+      </div>
+    </Section>
+  </div>
+</Base>

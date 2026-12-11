@@ -1,3 +1,65 @@
-# Personal Website
+# zhenglian99.github.io
 
-This is my personal website to aggregate my work and profile. It is still a WIP as there are quite some info to put on. Last updated: 12/21/2022.
+Zheng Lian's personal site. It is a static [Astro](https://astro.build) site with no client-side JavaScript beyond a few lines for the theme switch, and GitHub Pages serves it.
+
+The design is 书斋, "Scholar's study": a Western fine-press page with the proportions of a thread-bound Chinese book.
+- **Margins and section marks:** a tall top margin, a double frame rule, and ink fishtail marks with vertical Song labels on each section.
+- **Color:** a five-tone ink scale taken from the favicon, with cinnabar kept for seals, margin notes and links.
+
+## Run it
+
+You need Node 24 (see `.nvmrc`).
+
+```bash
+npm install
+npm run dev       # http://localhost:4321, drafts included
+npm run build     # production build into dist/, then the checks below
+npm run preview   # serve dist/
+npm run check     # types and content schemas
+```
+
+## Where things live
+
+| What | File |
+|---|---|
+| Name, tagline, links, the NOW / BEFORE / TAUGHT / STUDIED facts, Tools | `src/data/site.ts` |
+| About text | `src/data/about.md` |
+| Experience ledgers | `src/data/experience.yaml` |
+| Education and courses | `src/data/education.yaml` |
+| Projects | `src/content/projects/*.md(x)` |
+| Essays | `src/content/writing/*.md(x)` |
+| Colors, type, layout | `src/styles/global.css` |
+| Portrait | `src/assets/portrait.jpg` |
+
+**Projects and essays**
+- **Order:** projects sort by `order`; plate I is the featured one on the home page. Essays sort by `date`.
+- **Drafts:** an entry with `draft: true` shows in `npm run dev` only. The `example-*` files are worked examples of each page; copy one to start, then delete the examples.
+- **Hidden sections:** the Projects and Writing sections, and their links in the menu, appear once at least one entry is published.
+
+**In MDX**, two components are available without importing them:
+- `<Note n={1}>…</Note>` puts a red-ink margin note beside the sentence it follows.
+- `<Figure src={…} caption="…" />` sets a framed, numbered figure.
+
+## Checks
+
+`npm run build` runs two checks after Astro:
+
+- **`scripts/check-placeholders.mjs`** lists copy still in [square brackets]. Locally it only warns. In GitHub Actions it stops the deploy, so placeholders never go live. Set `ALLOW_PLACEHOLDERS=1` to override.
+- **`scripts/check-glyphs.mjs`** fails if a page uses a Chinese character that is missing from the subset font.
+
+## Fonts
+
+All fonts are self-hosted from `src/assets/fonts/`, under the SIL Open Font License (licence texts alongside):
+- **Newsreader:** a text cut at optical size 16 and a display cut at 72.
+- **IBM Plex Mono:** weights 400 and 500.
+- **Noto Serif SC 500:** cut to the 15 Chinese characters the site uses, about 4.5 KB.
+
+After you add a new Chinese character, re-cut the subset (requires `pip install "fonttools[woff]"`):
+
+```bash
+python3 scripts/subset_fonts.py --noto-serif-sc NotoSerifSC[wght].ttf
+```
+
+## Deploy
+
+`.github/workflows/deploy.yml` builds and publishes on every push to `main`. In the repository settings, Pages must use **GitHub Actions** as its source. `.github/workflows/ci.yml` checks pull requests.

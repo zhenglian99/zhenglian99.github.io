@@ -1,0 +1,32 @@
+---
+import Disc from './Disc.astro';
+import { projects, writing } from '../lib/content';
+interface Props {
+  /** The section this page belongs to, and whether it is that section's index. */
+  current?: 'Projects' | 'Writing';
+  index?: boolean;
+}
+const { current, index = false } = Astro.props;
+const home = Astro.url.pathname === '/';
+const hasProjects = (await projects()).length > 0;
+const hasWriting = (await writing()).length > 0;
+const items = [
+  { label: 'About', href: home ? '#about' : '/#about' },
+  { label: 'Experience', href: home ? '#experience' : '/#experience' },
+  hasProjects && { label: 'Projects', href: home ? '#projects' : '/projects/' },
+  hasWriting && { label: 'Writing', href: home ? '#writing' : '/writing/' },
+  { label: 'Contact', href: '#contact' },
+].filter((x): x is { label: string; href: string } => Boolean(x));
+---
+<header class="hd">
+  <a class="skip" href="#main">Skip to content</a>
+  <a class="brand" href={home ? '#top' : '/'}><Disc /><span>Zheng Lian</span></a>
+  <nav class="nav" aria-label="Primary">
+    {items.map(({ label, href }) => (
+      <a href={href} aria-current={label === current ? (index ? 'page' : 'true') : undefined}>{label}</a>
+    ))}
+  </nav>
+  <button class="tgl" type="button" aria-label="Switch theme" hidden>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.25"></circle><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor" stroke="none"></path></svg>
+  </button>
+</header>
