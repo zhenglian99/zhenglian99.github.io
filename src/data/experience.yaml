@@ -7,7 +7,7 @@
   role: Software Engineer
   org: NVIDIA
   start: "2023-01"
-  note: "[One line on the team and what you build there.]"
+  # note: "One line on the team and what you build there."
 - id: meta-intern
   group: industry
   role: Software Engineer Intern

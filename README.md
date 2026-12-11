@@ -40,6 +40,15 @@ npm run check     # types and content schemas
 - `<Note n={1}>…</Note>` puts a red-ink margin note beside the sentence it follows.
 - `<Figure src={…} caption="…" />` sets a framed, numbered figure.
 
+## Still to write
+
+The site went live without these, so add them when you have the words:
+
+- **About** (`src/data/about.md`): what you work on at NVIDIA, in plain words; what teaching taught you about building things; and a few lines on what you do away from work.
+- **Now** (`src/data/site.ts`): an optional `note`, such as the team you're on.
+- **NVIDIA role** (`src/data/experience.yaml`): the optional `note` line under it.
+- **Projects and essays**: copy an `example-*` file in `src/content/` to start.
+
 ## Checks
 
 `npm run build` runs two checks after Astro:

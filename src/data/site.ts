@@ -1,5 +1,6 @@
 // Who the site is about, and the short facts on the title page.
 // Copy in [square brackets] is a placeholder: the deploy build stops until it is filled in.
+// Optional: give the Now fact a `note`, e.g. note: ', on the … team'.
 
 export const site = {
   name: 'Zheng Lian',
@@ -13,7 +14,7 @@ export const site = {
 
 /** NOW / BEFORE / TAUGHT / STUDIED beside the name. `note` is set in the lighter label ink. */
 export const facts: { label: string; text: string; note?: string }[] = [
-  { label: 'Now', text: 'Software engineer at NVIDIA since 2023', note: ', [on the ___ team]' },
+  { label: 'Now', text: 'Software engineer at NVIDIA since 2023' },
   { label: 'Before', text: 'Internships at Meta, NVIDIA and Goldwind; research in the Stanford Vision and Learning Lab' },
   { label: 'Taught', text: 'Head TA for CS 103 and CS 106A at Stanford' },
   { label: 'Studied', text: 'Computer science at Stanford, B.S. 2021 and M.S. 2022' },
