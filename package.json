@@ -51,6 +51,12 @@
     "sass": "^1.52.3",
     "source-map-explorer": "^2.5.2"
   },
+  "reactSnap": {
+    "puppeteerArgs": [
+      "--no-sandbox",
+      "--disable-setuid-sandbox"
+    ]
+  },
   "browserslist": {
     "production": [
       ">0.2%",
