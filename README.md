@@ -73,10 +73,10 @@ python3 scripts/subset_fonts.py --zh XuandongKaishu.ttf
 
 ## Email address
 
-The address is kept out of the HTML so address harvesters don't pick it up:
-- `src/data/site.ts` holds it in two halves.
-- `src/components/Email.astro` writes the halves with a CSS-drawn @.
-- A few lines at the end of `src/layouts/Base.astro` assemble the real `mailto:` link in the browser.
+The address never appears in the page, so address harvesters can't pick it up:
+- **What visitors see:** "[first_name][last_initial] at cs.stanford.edu".
+- **Where it lives:** `src/data/site.ts` holds the real address in two halves, plus that pattern.
+- **How it works:** `src/components/Email.astro` puts the halves, reversed, in data attributes. A few lines at the end of `src/layouts/Base.astro` open a mail to the real address when someone clicks.
 
 ## Deploy
 
