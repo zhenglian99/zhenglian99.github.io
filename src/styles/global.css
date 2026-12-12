@@ -5,8 +5,7 @@
 :root {
   color-scheme: light dark;
   --paper: light-dark(#f4eee2, #161d29);
-  /* 乌丝栏 ruled paper: a slightly lighter base under a fine grain tile, and column rules in the margins */
-  --paper-base: light-dark(#f8f3e8, #131a27);
+  /* 乌丝栏 ruled paper: the paper colour itself, a faint grain tile, and four column rules beside the text */
   --rule: light-dark(rgb(28 37 51 / .085), rgb(244 238 226 / .085));
   --grain: url(/tex/silan-light.webp);
   --pitch: 40px;  /* the rail column's width, so each ruled column could hold one column of labels */
@@ -43,7 +42,7 @@
 }
 /* Browsers without light-dark() (Safari before 17.5, Chrome before 123) get the light theme. */
 @supports not (color: light-dark(#000, #fff)) {
-  :root { --paper-base: #f8f3e8; --rule: rgba(28, 37, 51, .085); --paper: #f4eee2; --ink: #1c2533; --i86: #3a414c; --i70: #5d6168; --i52: #848587; --i16: #d1cec6; --slot: #e8e0cf; --red: #ad3428; --seal: #ad3428; --band: #1c2533; --band-rule: #4a5363; }
+  :root { --rule: rgba(28, 37, 51, .085); --paper: #f4eee2; --ink: #1c2533; --i86: #3a414c; --i70: #5d6168; --i52: #848587; --i16: #d1cec6; --slot: #e8e0cf; --red: #ad3428; --seal: #ad3428; --band: #1c2533; --band-rule: #4a5363; }
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
@@ -52,10 +51,10 @@
 html {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-text-size-adjust: 100%;
   background:
-    repeating-linear-gradient(to left, var(--rule) 0 1px, transparent 1px var(--pitch)) left top / var(--mw) 100% no-repeat,
-    repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px var(--pitch)) right top / var(--mw) 100% no-repeat,
+    linear-gradient(to left, var(--rule) 0 1px, transparent 1px var(--pitch), var(--rule) var(--pitch) calc(var(--pitch) + 1px), transparent calc(var(--pitch) + 1px) calc(2 * var(--pitch)), var(--rule) calc(2 * var(--pitch)) calc(2 * var(--pitch) + 1px), transparent calc(2 * var(--pitch) + 1px) calc(3 * var(--pitch)), var(--rule) calc(3 * var(--pitch)) calc(3 * var(--pitch) + 1px), transparent calc(3 * var(--pitch) + 1px)) left top / var(--mw) 100% no-repeat,
+    linear-gradient(to right, var(--rule) 0 1px, transparent 1px var(--pitch), var(--rule) var(--pitch) calc(var(--pitch) + 1px), transparent calc(var(--pitch) + 1px) calc(2 * var(--pitch)), var(--rule) calc(2 * var(--pitch)) calc(2 * var(--pitch) + 1px), transparent calc(2 * var(--pitch) + 1px) calc(3 * var(--pitch)), var(--rule) calc(3 * var(--pitch)) calc(3 * var(--pitch) + 1px), transparent calc(3 * var(--pitch) + 1px)) right top / var(--mw) 100% no-repeat,
     var(--grain) 0 0 / 240px 240px,
-    var(--paper-base);
+    var(--paper);
 }
 body {
   margin: 0;
