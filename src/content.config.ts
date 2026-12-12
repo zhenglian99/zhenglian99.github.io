@@ -21,7 +21,6 @@ const education = defineCollection({
   schema: z.object({
     school: z.string(),
     degrees: z.array(z.object({ degree: z.string(), year: z.number() })),
-    courses: z.array(z.object({ code: z.string(), title: z.string() })),
   }),
 });
 

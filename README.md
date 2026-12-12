@@ -22,10 +22,10 @@ npm run check     # types and content schemas
 
 | What | File |
 |---|---|
-| Name, tagline, links, the NOW / BEFORE / TAUGHT / STUDIED facts, Tools | `src/data/site.ts` |
+| Name, tagline, links | `src/data/site.ts` |
 | About text | `src/data/about.md` |
 | Experience ledgers | `src/data/experience.yaml` |
-| Education and courses | `src/data/education.yaml` |
+| Education (one row per degree) | `src/data/education.yaml` |
 | Blog posts | `src/content/blog/*.md(x)` |
 | Colors, type, layout | `src/styles/global.css` |
 | Paper texture (乌丝栏 ruled columns: grain tiles; the rules are CSS) | `public/tex/` |
@@ -45,7 +45,6 @@ npm run check     # types and content schemas
 The site went live without these, so add them when you have the words:
 
 - **About** (`src/data/about.md`): what you work on at NVIDIA, in plain words; what teaching taught you about building things; and a few lines on what you do away from work.
-- **Now** (`src/data/site.ts`): an optional `note`, such as the team you're on.
 - **NVIDIA role** (`src/data/experience.yaml`): the optional `note` line under it.
 - **Blog posts**: copy an `example-*` file in `src/content/blog/` to start.
 
@@ -61,7 +60,7 @@ The site went live without these, so add them when you have the words:
 All fonts are self-hosted from `src/assets/fonts/`, under the SIL Open Font License (licence texts alongside):
 
 - **Crimson Pro:** a 300 display cut for the name and large headings, and 400 roman and italic for text.
-- **Xuandong Kaishu (玄冬楷书):** a brush regular script for the Chinese section labels, cut to the characters the site uses (about 10 KB).
+- **Xuandong Kaishu (玄冬楷书):** a brush regular script for the Chinese section labels, cut to the characters the site uses (about 8 KB).
 - **IBM Plex Mono:** weights 400 and 500, copied unmodified from Google Fonts because its licence reserves the name "Plex".
 
 After you add a new Chinese character, re-cut the subset (requires `pip install "fonttools[woff]"` and the Xuandong Kaishu release file):

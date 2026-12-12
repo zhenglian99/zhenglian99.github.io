@@ -1,19 +1,20 @@
 ---
-// An experience ledger: a plain table of years | role and organization.
-// Role and organization share a cell on an inner grid, so phones can stack them without restyling the table.
-import { dateRange, keepCodes } from '../lib/content';
-interface Row { start: string; end?: string; role: string; org: string; note?: string }
-interface Props { id: string; caption: string; rows: Row[]; next?: boolean }
-const { id, caption, rows, next = false } = Astro.props;
+// A ledger: a plain table of when | what and where (years | role and organization, year | degree and school).
+// What and where share a cell on an inner grid, so phones can stack them without restyling the table.
+// With a caption, the ledger gets its own small heading; without one, `id` names the heading already above it.
+import { keepCodes } from '../lib/content';
+interface Row { when: string; what: string; where: string; note?: string }
+interface Props { id: string; caption?: string; heads?: [string, string, string]; rows: Row[]; next?: boolean }
+const { id, caption, heads = ['Years', 'Role', 'Organization'], rows, next = false } = Astro.props;
 ---
-<h3 class:list={['tcap', { next }]} id={id}>{caption}</h3>
+{caption && <h3 class:list={['tcap', { next }]} id={id}>{caption}</h3>}
 <table class="led" aria-labelledby={id}>
-  <thead><tr><th scope="col" style="width:22%">Years</th><th scope="col" style="width:78%"><div class="ro"><span>Role</span><span class="ro2">Organization</span></div></th></tr></thead>
+  <thead><tr><th scope="col">{heads[0]}</th><th scope="col"><div class="ro"><span>{heads[1]}</span><span class="ro2">{heads[2]}</span></div></th></tr></thead>
   <tbody>
     {rows.map((r) => (
       <tr>
-        <td class="d">{dateRange(r.start, r.end)}</td>
-        <td><div class="ro"><span>{keepCodes(r.role)}{r.note && <span class="sub">{r.note}</span>}</span><span class="o">{r.org}</span></div></td>
+        <td class="d">{r.when}</td>
+        <td><div class="ro"><span>{keepCodes(r.what)}{r.note && <span class="sub">{r.note}</span>}</span><span class="o">{r.where}</span></div></td>
       </tr>
     ))}
   </tbody>
