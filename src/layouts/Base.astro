@@ -2,7 +2,6 @@
 import '../styles/global.css';
 import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
-import BackCover from '../components/BackCover.astro';
 import MarginContacts from '../components/MarginContacts.astro';
 import { site } from '../data/site';
 import { posts } from '../lib/content';
@@ -78,7 +77,6 @@ const hasPosts = (await posts()).length > 0;
         <MarginContacts />
       </main>
     </div>
-    <BackCover />
     <script is:inline>
       (function () {
         var b = document.querySelector('.tgl'), r = document.documentElement;
@@ -251,14 +249,6 @@ const hasPosts = (await posts()).length > 0;
         reserve();
         fit();
       })();
-      // The email address is only put together when someone clicks, so it never sits in the page.
-      document.querySelectorAll('a.em').forEach(function (a) {
-        a.addEventListener('click', function (ev) {
-          var r = function (s) { return s.split('').reverse().join(''); };
-          ev.preventDefault();
-          location.href = 'mailto:' + r(a.dataset.u) + '@' + r(a.dataset.d);
-        });
-      });
     </script>
   </body>
 </html>

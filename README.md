@@ -74,7 +74,7 @@ It needs Playwright for Python (`pip install playwright && python3 -m playwright
 All fonts are self-hosted from `src/assets/fonts/`, under the SIL Open Font License (licence texts alongside):
 
 - **Crimson Pro:** a 300 display cut for the name and large headings, and 400 roman and italic for text.
-- **Xuandong Kaishu (玄冬楷书):** a brush regular script for the Chinese section labels, cut to the characters the site uses (about 8 KB).
+- **Xuandong Kaishu (玄冬楷书):** a brush regular script for the Chinese section labels, cut to the characters the site uses (about 5 KB).
 - **IBM Plex Mono:** weights 400 and 500, copied unmodified from Google Fonts because its licence reserves the name "Plex".
 
 After you add a new Chinese character, re-cut the subset (requires `pip install "fonttools[woff]"` and the Xuandong Kaishu release file):
@@ -86,9 +86,8 @@ python3 scripts/subset_fonts.py --zh XuandongKaishu.ttf
 ## Email address
 
 The address never appears in the page, so address harvesters can't pick it up:
-- **What visitors see:** "[first_name][last_initial] at cs.stanford.edu".
-- **Where it lives:** `src/data/site.ts` holds the real address in two halves, plus that pattern.
-- **How it works:** `src/components/Email.astro` puts the halves, reversed, in data attributes. A few lines at the end of `src/layouts/Base.astro` open a mail to the real address when someone clicks.
+- **What visitors see:** "[first_name][last_initial] at cs.stanford.edu", as plain text (not a link). Screen readers hear "first name and last initial at cs.stanford.edu".
+- **Where it lives:** `src/data/site.ts` holds that pattern and the domain only; the real address is no longer kept in the source. `src/components/Email.astro` sets it.
 
 ## Deploy
 

@@ -12,6 +12,7 @@
   --desk: rgb(28 37 51 / .035);
   --grain: url(/tex/silan-light.webp);
   --gut: 32px;    /* the frame sits this far outside the text */
+  --foot: clamp(36px, 4.5vw, 64px);   /* the paper under the closing double rule, where the page ends */
   /* The page: the text block takes the golden section of the window (61.8%), so the two margins together
      are the smaller part (38.2%). It keeps at least 760px, so narrower windows keep their usual margins,
      and stops at 1000px on very wide screens. Percentages resolve against the page width where these are used. */
@@ -26,11 +27,6 @@
   --slot: light-dark(#e8e0cf, #252f3f);  /* picture slots, code */
   --red: light-dark(#ad3428, #e0705c);   /* cinnabar for text */
   --seal: light-dark(#ad3428, #d0503c);  /* cinnabar for seals */
-  --band: light-dark(#1c2533, #1f2836);  /* the ink back cover */
-  --band-rule: light-dark(#4a5363, #3d4757);
-  --band-ink: #f4eee2;
-  --band-mute: #a9a69e;
-  --band-hover: #e0705c;
   --code-foreground: var(--ink);
   --code-background: var(--slot);
   --code-token-constant: var(--ink);
@@ -55,7 +51,7 @@
 /* Browsers without light-dark() (Safari before 17.5, Chrome before 123) get the light theme. */
 @supports not (color: light-dark(#000, #fff)) {
   html, html[data-theme='dark'] { background-color: #f4eee2 !important; }
-  :root { --frame: rgba(28, 37, 51, .15); --desk: rgba(28, 37, 51, .035); --paper: #f4eee2; --ink: #1c2533; --i86: #3a414c; --i70: #5d6168; --i52: #848587; --i16: #d1cec6; --slot: #e8e0cf; --red: #ad3428; --seal: #ad3428; --band: #1c2533; --band-rule: #4a5363; }
+  :root { --frame: rgba(28, 37, 51, .15); --desk: rgba(28, 37, 51, .035); --paper: #f4eee2; --ink: #1c2533; --i86: #3a414c; --i70: #5d6168; --i52: #848587; --i16: #d1cec6; --slot: #e8e0cf; --red: #ad3428; --seal: #ad3428; }
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
@@ -102,17 +98,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 /* Selected text: a pale cinnabar wash with the text kept in its own ink (browsers without light-dark() keep their own). */
 @supports (color: light-dark(#000, #fff)) {
   ::selection { background: light-dark(rgb(173 52 40 / .16), rgb(224 112 92 / .30)); color: var(--ink); }
-  .ink ::selection { background: rgb(224 112 92 / .38); color: var(--band-ink); }
 }
 /* A menu jump lands with room above the section's rule, not flush against the window's edge. */
 .sec[id], .article h2[id] { scroll-margin-top: clamp(16px, 3vw, 32px); }
 
 .wrap { max-width: calc(var(--measure) + 2 * var(--side)); margin: 0 auto; padding: 0 var(--side); }
-/* On a short page, the dark back cover still reaches the bottom of the window. */
+/* On a short page the leaf still reaches the bottom of the window, so its closing rule sits at the foot. */
 body { display: flex; flex-direction: column; }
 body > .wrap { flex: 1 0 auto; width: 100%; }
 .em-p { font: .82em var(--mono); letter-spacing: -.02em; white-space: nowrap; }
 .em-d { white-space: nowrap; }  /* so a narrow screen breaks the address before "at", not after it */
+.em .vh::before { content: attr(data-sr); }   /* the spoken address, kept out of the text so copying gives only the pattern */
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .lab { margin: 0; font: 500 12px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--i70); }
 
@@ -134,10 +130,10 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .top { padding-top: clamp(24px, 3.5vw, 48px); }
 .frame { height: 7px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
 /* The page closes as it opens, with the double rule mirrored (thin inside, thick outside). On a short page
-   it drops to just above the back cover, so the blank paper reads as a framed leaf. */
+   it drops to the foot of the window, so the blank paper reads as a framed leaf. */
 #top { display: flex; flex-direction: column; }
 #top > main { flex: 1 0 auto; display: flex; flex-direction: column; }
-#top > main::after { content: ''; flex: none; height: 7px; margin: auto 0 clamp(20px, 2.2vw, 32px); border-top: 1px solid var(--ink); border-bottom: 2px solid var(--ink); }
+#top > main::after { content: ''; flex: none; height: 7px; margin: auto 0 var(--foot); border-top: 1px solid var(--ink); border-bottom: 2px solid var(--ink); }
 .sec { display: flex; gap: 32px; border-top: 1px solid var(--ink); padding-bottom: clamp(44px, 5vw, 72px); }
 .sec.first { border-top: 0; }
 .rail { flex: 0 0 40px; writing-mode: vertical-rl; font: 400 18px/40px var(--zh); letter-spacing: .28em; color: var(--i70); }
@@ -160,7 +156,7 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .name .seal { display: inline-block; vertical-align: baseline; width: clamp(26px, 2.9vw, 40px); height: clamp(26px, 2.9vw, 40px); margin-left: clamp(12px, 1.6vw, 22px); }
 .one { margin: 0; font: italic 400 clamp(24px, 2.6vw, 32px)/1.3 var(--serif); color: var(--ink); }
 .links { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 19px; }
-.links a { display: inline-block; padding: 10px 0; overflow-wrap: anywhere; }
+.links .em, .links a { display: inline-block; padding: 10px 0; overflow-wrap: anywhere; }
 
 /* about */
 .cols { display: flex; flex-wrap: wrap; gap: 32px clamp(40px, 5vw, 72px); align-items: flex-start; }
@@ -199,22 +195,6 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .toc i { color: var(--i70); }
 .empty { margin: 16px 0 0; font: italic 400 clamp(20px, 2.1vw, 25px)/1.35 var(--serif); color: var(--i70); }
 
-/* back cover */
-.ink { background: var(--band); color: var(--band-ink); }
-.ink > .wrap { padding-top: clamp(44px, 5vw, 72px); }
-.ink .sec { border-top: 1px solid var(--band-rule); padding: 0 0 36px; }
-.ink .rail { color: var(--band-mute); }
-.ink .ft { color: var(--band-ink); }
-.ink .lab { color: var(--band-mute); }
-.ink a { color: var(--band-ink); text-decoration-color: var(--band-mute); }
-.ink a:hover { color: var(--band-hover); text-decoration-color: var(--band-hover); }
-.ink a:focus-visible { outline-color: var(--band-hover); }
-.colo { margin-top: clamp(32px, 4vw, 52px); border: 2px solid var(--band-rule); padding: 3px; }
-.colo > div { border: 1px solid var(--band-rule); padding: clamp(18px, 3vw, 28px); display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; }
-.colo .seal { display: block; width: 52px; height: 52px; flex: none; }
-.colo p { flex: 1 1 300px; margin: 0; font: 16px/1.6 var(--serif); color: #c9c4b8; }
-.colo .lab { margin-right: 6px; font-size: 11px; letter-spacing: .16em; color: var(--band-ink); }
-.colo a { padding: 12px 0; font-size: 17px; }
 
 /* blog posts */
 .meta { margin: 0 0 18px; }
@@ -269,7 +249,7 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
   .sn { float: none; display: block; width: auto; margin: .6em 0 1em; padding-left: 14px; border-left: 1px solid var(--red); }
 }
 /* Margin contents (Contents.astro), from 1100px up, in the desk beyond the frame. Both columns hang inside <main>,
-   so they ride on the paper from the opening double rule to the closing one, and never reach the back cover.
+   so they ride on the paper from the opening double rule to the closing one.
    Left: the contents, flush against the frame, the entry being read in ink with the rails' fishtail beside it.
    Right: the reading thread (the frame's thin rule inked by its thick one), the minutes left, and Back to top. */
 #top > main { position: relative; }
@@ -278,7 +258,7 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
   .mg {
     display: block; position: absolute;
     top: clamp(12px, 1.6vw, 24px);                   /* level with the opening double rule */
-    bottom: calc(clamp(20px, 2.2vw, 32px) + 7px + var(--cn-h, 0px));   /* level with the closing one, less the room the
+    bottom: calc(var(--foot) + 7px + var(--cn-h, 0px));   /* level with the closing one, less the room the
                                                                          margin contacts need at their smallest */
     --gap: clamp(20px, 3.4vw - 18px, 44px);          /* from the frame's thick rule */
     width: min(212px, calc(50vw - 50% - var(--gut) - 7px - var(--gap) - 14px));
@@ -341,7 +321,7 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 @media (width >= 1100px) {
   .cn {
     display: flex; position: absolute; z-index: 1; flex-direction: column; justify-content: flex-end; pointer-events: none;
-    top: clamp(12px, 1.6vw, 24px); bottom: calc(clamp(20px, 2.2vw, 32px) + 7px);
+    top: clamp(12px, 1.6vw, 24px); bottom: calc(var(--foot) + 7px);
     --gap: clamp(20px, 3.4vw - 18px, 44px); --rh: clamp(36px, 16vh - 40px, 150px);
     width: min(212px, calc(50vw - 50% - var(--gut) - 7px - var(--gap) - 14px));
   }
@@ -355,9 +335,8 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
   .cn-i + .cn-i { margin-top: 4px; }
   .cn-i .seal { display: block; width: 20px; height: 20px; }
   .cn-i:hover .seal { filter: brightness(.86); }
-  .cn-r .em { display: block; writing-mode: vertical-rl; padding: 7px 4px; margin: 0 -4px; color: var(--i70); text-decoration: none; font: 400 11.5px/16px var(--mono); letter-spacing: .04em; }
+  .cn-r .em { display: block; writing-mode: vertical-rl; padding: 7px 4px; margin: 0 -4px; color: var(--i70); font: 400 11.5px/16px var(--mono); letter-spacing: .04em; }
   .cn-r .em .em-p, .cn-r .em .em-d { font: inherit; letter-spacing: inherit; }
-  .cn-r .em:hover { color: var(--red); }
   .cn-s.two .em-d { display: block; }   /* folded: "at cs.stanford.edu" becomes a second line */
   .cn-rule { flex: none; width: 1px; height: var(--rh); margin-top: 12px; background: color-mix(in srgb, var(--i52) 45%, transparent); }
   .cn-r .cn-rule { margin-left: 7.5px; }
@@ -436,15 +415,6 @@ main:focus { outline: none; }
 .led td { padding: 5px 16px 5px 0; }
 .led .d { font-size: 12.5px; line-height: 22px; }
 
-/* back cover: a slim band holding the colophon, which keeps its double rule */
-.ink > .wrap { padding-top: clamp(28px, 3vw, 40px); }
-.ink .sec { padding: 0 0 clamp(18px, 2vw, 26px); }
-.colo { min-width: 0; margin-top: 0; }
-.colo > div { padding: 10px clamp(14px, 2vw, 20px); gap: 8px 20px; flex-wrap: nowrap; }
-.colo .seal { width: 34px; height: 34px; --seal: var(--band-hover); }  /* the red-outline studio seal, lighter cinnabar to read on the band */
-.colo p { font-size: 14.5px; line-height: 1.5; flex: 1 1 auto; max-width: 72ch; text-wrap: balance; }
-.colo p [lang] { white-space: nowrap; }
-.colo a { margin-left: auto; padding: 12px 0; font-size: 15px; white-space: nowrap; }
 
 @media (width >= 680px) {
   /* the header is a running head: no hairline of its own, right above the opening double rule */
@@ -473,8 +443,6 @@ main:focus { outline: none; }
   #about .prose { max-width: none; }
   #about .aside { display: block; float: right; width: 132px; min-width: 0; margin: -44px 0 4px 14px; shape-outside: circle(50%) border-box; shape-margin: 10px; }
   #about .portrait { width: auto; margin: 6px; }
-  .colo > div { flex-wrap: wrap; }
-  .colo a { margin-left: 0; }
 }
 @media (width <= 359px) {
   #about .aside { width: 112px; }

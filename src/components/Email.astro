@@ -1,12 +1,9 @@
 ---
 // The email address, never written out: the page shows a pattern people can read
-// ("[first_name][last_initial] at cs.stanford.edu") and a few lines in Base.astro open a
-// mail to the real address on click. The two halves sit reversed in data attributes.
-// Without JavaScript the link does nothing, and the pattern itself tells a reader the address.
+// ("[first_name][last_initial] at cs.stanford.edu") as plain text, not a link. Screen readers hear it in words.
 import { site } from '../data/site';
 interface Props { class?: string }
 const { class: cls } = Astro.props;
-const rev = (s: string) => [...s].reverse().join('');
-const { user, domain, pattern } = site.email;
+const { domain, pattern } = site.email;
 ---
-<a class:list={['em', cls]} href="#" data-u={rev(user)} data-d={rev(domain)} aria-label={`Email: ${pattern.spoken} at ${domain}`}><span class="em-p">{pattern.shown}</span> <span class="em-d">at {domain}</span></a>
+<span class:list={['em', cls]}><span class="em-p" aria-hidden="true">{pattern.shown}</span> <span class="em-d" aria-hidden="true">at {domain}</span><span class="vh" data-sr={`Email: ${pattern.spoken} at ${domain}`}></span></span>

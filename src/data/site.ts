@@ -7,9 +7,8 @@ export const site = {
   description: 'Zheng Lian is a software engineer at NVIDIA. Before that, computer science at Stanford.',
   tagline: 'I like building things.',
   role: 'Software engineer', // the foot of the link preview card (scripts/og_cards.py)
-  // Never shown whole: the page shows `pattern`, and a click opens a mail to user@domain (see Email.astro).
+  // Never shown whole: the page shows `pattern` at `domain`, as plain text (see Email.astro).
   email: {
-    user: 'zhengl',
     domain: 'cs.stanford.edu',
     pattern: { shown: '[first_name][last_initial]', spoken: 'first name and last initial' },
   },
