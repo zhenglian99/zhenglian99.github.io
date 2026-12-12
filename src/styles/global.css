@@ -6,13 +6,17 @@
   color-scheme: light dark;
   --paper: light-dark(#f4eee2, #161d29);
   /* The page as an open book on a desk: the paper colour with a faint grain tile; beside the text, the printed border
-     of a woodblock page (左右双边: a thin rule inside, a thick one outside); and the paper beyond it a shade apart
+     of a woodblock page (左右双边: a thin rule inside, a thick one outside), which closes under the text at the
+     page's end (the closed leaf, at the bottom of this file); and the paper beyond it a shade apart
      (darker by day, lighter at night). */
   --frame: rgb(28 37 51 / .15);   /* not light-dark(): some browsers reject it inside gradients; dark is set below */
   --desk: rgb(28 37 51 / .035);
   --grain: url(/tex/silan-light.webp);
   --gut: 32px;    /* the frame sits this far outside the text */
-  --foot: clamp(36px, 4.5vw, 64px);   /* the paper under the closing double rule, where the page ends */
+  /* The paper under the closing double rule, where the page ends: a deep bottom margin; from 1100px up the frame's
+     bottom border, then the desk (--dd), take it (the closed leaf, below). */
+  --foot: clamp(72px, 9vw, 132px);
+  --dd: 0px;      /* the desk under the leaf */
   /* The page: the text block takes the golden section of the window (61.8%), so the two margins together
      are the smaller part (38.2%). It keeps at least 760px, so narrower windows keep their usual margins,
      and stops at 1000px on very wide screens. Percentages resolve against the page width where these are used. */
@@ -129,11 +133,12 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 /* the book's frame and section marks */
 .top { padding-top: clamp(24px, 3.5vw, 48px); }
 .frame { height: 7px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
-/* The page closes as it opens, with the double rule mirrored (thin inside, thick outside). On a short page
-   it drops to the foot of the window, so the blank paper reads as a framed leaf. */
+/* The page closes as it opens, with the double rule mirrored (thin inside, thick outside), and 卷终 (.fin) standing
+   on it. On a short page the mark takes the spare room above it, so the mark and the rule drop to the foot of
+   the window and the blank paper reads as a framed leaf. */
 #top { display: flex; flex-direction: column; }
 #top > main { flex: 1 0 auto; display: flex; flex-direction: column; }
-#top > main::after { content: ''; flex: none; height: 7px; margin: auto 0 var(--foot); border-top: 1px solid var(--ink); border-bottom: 2px solid var(--ink); }
+#top > main::after { content: ''; flex: none; height: 7px; margin: 0 0 var(--foot); border-top: 1px solid var(--ink); border-bottom: 2px solid var(--ink); }
 .sec { display: flex; gap: 32px; border-top: 1px solid var(--ink); padding-bottom: clamp(44px, 5vw, 72px); }
 .sec.first { border-top: 0; }
 .rail { flex: 0 0 40px; writing-mode: vertical-rl; font: 400 18px/40px var(--zh); letter-spacing: .28em; color: var(--i70); }
@@ -271,7 +276,8 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
      leaves room for the contacts below it; the padding keeps the fishtail inside its scroll box. */
   .mg-l .mg-in {
     --fx: calc(var(--gap) / 2 + 6px);
-    max-height: calc(100vh - 60px - var(--cn-h, 0px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    max-height: calc(100vh - 37px - var(--foot) - var(--cn-h, 0px)); overflow-y: auto;   /* 30px sticky top, 7px closing rule */
+    overscroll-behavior: contain; scrollbar-width: none;
     padding-right: var(--fx); margin-right: calc(-1 * var(--fx));
   }
   .mg-l .mg-in::-webkit-scrollbar { display: none; }
@@ -287,7 +293,7 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
   .mg-l li a[aria-current]::after { opacity: 1; }
   .mg-l .mg-back { display: inline-block; margin-top: 14px; padding: 6px 0; font: 15px var(--serif); color: var(--i70); }
   .mg-r .mg-in { padding-top: 34px; }
-  .thr { position: relative; width: 1px; height: clamp(150px, 24vh, 236px); margin: 0 0 14px; background: color-mix(in srgb, var(--i52) 45%, transparent); }
+  .thr { position: relative; width: 1px; height: clamp(80px, min(max(150px, 24vh), 100vh - var(--foot) - var(--cn-h, 0px) - 105px), 236px); margin: 0 0 14px; background: color-mix(in srgb, var(--i52) 45%, transparent); }
   .thr[hidden], .mg-r .lab[hidden] { display: none; }
   .thr b { position: absolute; left: -.5px; top: 0; width: 2px; height: calc(var(--p, 0) * 100%); background: var(--ink); }
   .thr i { position: absolute; left: 0; width: 6px; height: 1px; background: var(--i52); }
@@ -386,7 +392,8 @@ main:focus { outline: none; }
    ------------------------------------------------------------------ */
 /* rhythm */
 .top { padding-top: clamp(20px, 2.8vw, 40px); }
-.sec { padding-bottom: clamp(28px, 3vw, 40px); }
+:root { --secb: clamp(28px, 3vw, 40px); }   /* a section's paper below its last line */
+.sec { padding-bottom: var(--secb); }
 .bd { padding-top: 14px; }
 .ft { margin-bottom: 12px; }
 .h2 { font-size: clamp(26px, 2.3vw, 33px); margin-bottom: clamp(12px, 1.4vw, 18px); }
@@ -455,3 +462,48 @@ main:focus { outline: none; }
 }
 @media (width < 1100px) { :root { --mw: 0px; } }
 @media (prefers-contrast: more), (forced-colors: active) { body::before { content: none; } }
+
+/* 卷终, the end of the volume: the opening's fishtail and label mirrored, in the rail column on the closing rule.
+   The label rises by --secb into the last section's bottom paper, which holds most of it, so the page grows by the
+   fishtail and its gap plus what is left of the label: about 28-40px. Below 680px the mark is one 28px row. */
+.fin { flex: none; align-self: flex-start; margin-top: auto; width: 40px; display: flex; flex-direction: column; align-items: center;
+  font: 400 18px/40px var(--zh); letter-spacing: .28em; color: var(--i70); pointer-events: none; -webkit-user-select: none; user-select: none; }
+.fin span { writing-mode: vertical-rl; margin-top: calc(-1 * var(--secb)); }
+.fin .ft { display: block; margin: 9px 0 0; }
+@media (width < 680px) {
+  .fin { width: auto; flex-direction: row; line-height: 28px; font-size: 17px; letter-spacing: .24em; }
+  .fin span { writing-mode: horizontal-tb; margin-top: 0; }
+  .fin .ft { order: -1; align-self: flex-end; margin: 0 10px 3px 0; }   /* 3px off the rule, as the opening one hangs */
+}
+
+/* The closed leaf 四周双边: from 1100px up the frame's side rules turn the corners one gutter under the closing rule,
+   so the leaf ends as a sheet printed with a border on all four sides, and the desk runs on beneath it.
+   Each rule meets its partner in a clean corner, thin with thin and thick with thick, at any zoom: every layer spans
+   the full width from the same origin, with a rule's left and right ends as colour stops, so a side rule and its
+   bottom partner land on the same device pixels; and each side rule stops where its bottom partner begins. */
+@media (width >= 1100px) {
+  :root { --dd: clamp(48px, 5.5vw, 104px); --foot: calc(var(--gut) + 7px + var(--dd)); }
+  @supports (width: round(down, 1.5px, 1px)) { :root { --dd: round(clamp(48px, 5.5vw, 104px), 1px); } }
+  body::before {
+    --l: var(--mw); --r: calc(100% - var(--mw));   /* the frame's inner edges */
+    background-image:
+      linear-gradient(to right, transparent calc(var(--l) - 1px), var(--frame) calc(var(--l) - 1px) var(--l),
+        transparent var(--l) var(--r), var(--frame) var(--r) calc(var(--r) + 1px), transparent calc(var(--r) + 1px)),   /* side thin rules */
+      linear-gradient(to right, transparent calc(var(--l) - 7px), var(--frame) calc(var(--l) - 7px) calc(var(--l) - 5px),
+        transparent calc(var(--l) - 5px) calc(var(--r) + 5px), var(--frame) calc(var(--r) + 5px) calc(var(--r) + 7px), transparent calc(var(--r) + 7px)),   /* side thick rules */
+      linear-gradient(to right, var(--desk) calc(var(--l) - 7px), transparent calc(var(--l) - 7px) calc(var(--r) + 7px), var(--desk) calc(var(--r) + 7px)),   /* the desk beside the leaf */
+      linear-gradient(to right, transparent calc(var(--l) - 1px), var(--frame) calc(var(--l) - 1px) calc(var(--r) + 1px), transparent calc(var(--r) + 1px)),   /* bottom thin rule */
+      linear-gradient(to right, transparent calc(var(--l) - 7px), var(--frame) calc(var(--l) - 7px) calc(var(--r) + 7px), transparent calc(var(--r) + 7px)),   /* bottom thick rule */
+      linear-gradient(var(--desk), var(--desk)),   /* the desk under the leaf */
+      var(--grain);
+    background-size:
+      100% calc(100% - var(--dd) - 7px), 100% calc(100% - var(--dd) - 2px), 100% calc(100% - var(--dd)),
+      100% 1px, 100% 2px, 100% var(--dd), 240px 240px;
+    background-position: 0 0, 0 0, 0 0, left bottom calc(var(--dd) + 6px), left bottom var(--dd), left bottom, 0 0;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    box-shadow: 0 1px var(--desk);   /* the desk runs on into the part-pixel row past the body's end; a shadow adds no scroll */
+  }
+}
+/* Print: the sheet has its own margin, so no paper or desk under the closing rule (after the block above, which
+   would otherwise win on wide paper). */
+@media print { :root { --foot: 0px; --dd: 0px; } }

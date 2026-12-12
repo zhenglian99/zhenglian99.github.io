@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
+import Fishtail from '../components/Fishtail.astro';
 import MarginContacts from '../components/MarginContacts.astro';
 import { site } from '../data/site';
 import { posts } from '../lib/content';
@@ -74,6 +75,8 @@ const hasPosts = (await posts()).length > 0;
       <Header current={current} index={index} />
       <main id="main" tabindex="-1">
         <slot />
+        {/* juanzhong: the volume ends as it opened, its mark standing on the closing rule */}
+        <div class="fin" aria-hidden="true" lang="zh-Hans"><span>卷终</span><Fishtail up /></div>
         <MarginContacts />
       </main>
     </div>
@@ -216,7 +219,7 @@ const hasPosts = (await posts()).length > 0;
         function shownBottom(el) {   // the lowest part of a block that is actually shown
           var b = -Infinity;
           [].forEach.call(el.children, function (k) { if (k.offsetHeight && getComputedStyle(k).visibility !== 'hidden') b = Math.max(b, k.getBoundingClientRect().bottom); });
-          return b;
+          return Math.min(b, el.getBoundingClientRect().bottom);   // a list that scrolls inside itself shows no further than its own edge
         }
         function fit() {
           if (!cs[0].offsetWidth) return;   // no margins below 1100px
@@ -232,9 +235,9 @@ const hasPosts = (await posts()).length > 0;
               var lim = above && above.offsetWidth ? shownBottom(above) + 28 : col.getBoundingClientRect().top;
               return c.getBoundingClientRect().top - lim;
             }
-            var r = room();
-            if (r < 0 && c.querySelector('.em')) { c.classList.add('two'); r = room(); }
-            return { c: c, rule: rule, off: r < 0, h: Math.min(most, 24 + Math.max(0, r)) };
+            var r = room();   // 0 when the contents rest on their foot, which Firefox can measure as -0.00002
+            if (r < -0.5 && c.querySelector('.em')) { c.classList.add('two'); r = room(); }
+            return { c: c, rule: rule, off: r < -0.5, h: Math.min(most, 24 + Math.max(0, r)) };
           });
           var h = Math.min.apply(null, plan.filter(function (p) { return !p.off; }).map(function (p) { return p.h; }).concat([Infinity]));
           plan.forEach(function (p) { p.c.classList.toggle('off', p.off); p.rule.style.height = (p.off ? 24 : h) + 'px'; });

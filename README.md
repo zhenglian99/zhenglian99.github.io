@@ -4,6 +4,7 @@ Zheng Lian's personal site. It is a static [Astro](https://astro.build) site wit
 
 The design is 书斋, "Scholar's study": a Western fine-press page with the proportions of a thread-bound Chinese book.
 - **Margins and section marks:** a tall top margin, a double frame rule, and ink fishtail marks with vertical Song labels on each section.
+- **The ending:** the page closes as it opened: 卷终 ("end of the volume") and an upturned fishtail stand on the closing double rule. On wide screens the frame's side rules then turn the corners, so the page ends as a leaf bordered on all four sides, lying on the desk.
 - **Color:** a five-tone ink scale taken from the favicon, with cinnabar kept for seals, margin notes and links.
 
 ## Run it
@@ -74,7 +75,7 @@ It needs Playwright for Python (`pip install playwright && python3 -m playwright
 All fonts are self-hosted from `src/assets/fonts/`, under the SIL Open Font License (licence texts alongside):
 
 - **Crimson Pro:** a 300 display cut for the name and large headings, and 400 roman and italic for text.
-- **Xuandong Kaishu (玄冬楷书):** a brush regular script for the Chinese section labels, cut to the characters the site uses (about 5 KB).
+- **Xuandong Kaishu (玄冬楷书):** a brush regular script for the Chinese section labels and the closing 卷终, cut to the characters the site uses (about 6 KB).
 - **IBM Plex Mono:** weights 400 and 500, copied unmodified from Google Fonts because its licence reserves the name "Plex".
 
 After you add a new Chinese character, re-cut the subset (requires `pip install "fonttools[woff]"` and the Xuandong Kaishu release file):

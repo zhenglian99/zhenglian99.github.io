@@ -1,4 +1,7 @@
 ---
-// The fishtail mark (yuwei) that hangs from each section rule.
+// The fishtail mark (yuwei) that hangs from each section rule. `up` gives the lower one, which stands on the
+// closing rule with its flat foot down, facing the upper ones, as the two fishtails of a woodblock page face each other.
+interface Props { up?: boolean }
+const { up = false } = Astro.props;
 ---
-<svg class="ft" aria-hidden="true" focusable="false" viewBox="0 0 16 13"><path d="M0 0H16V13L8 7.5L0 13Z"></path></svg>
+<svg class="ft" aria-hidden="true" focusable="false" viewBox="0 0 16 13"><path d={up ? 'M0 13H16V0L8 5.5L0 0Z' : 'M0 0H16V13L8 7.5L0 13Z'}></path></svg>
