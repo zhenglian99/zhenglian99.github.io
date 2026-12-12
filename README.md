@@ -23,6 +23,7 @@ npm run check     # types and content schemas
 | What | File |
 |---|---|
 | Name, tagline, role, links | `src/data/site.ts` |
+| Contacts (in the side margins from 1100px, on the title page below that) | `src/components/MarginContacts.astro`, links from `site.ts` |
 | About text | `src/data/about.md` |
 | Experience ledgers | `src/data/experience.yaml` |
 | Education (one row per degree) | `src/data/education.yaml` |
@@ -36,6 +37,7 @@ npm run check     # types and content schemas
 - **Pages:** every post gets its own page at `/blog/<file-name>/`. `/blog/` lists them all, newest first, and the home page shows the latest three. There is also an RSS feed at `/rss.xml`.
 - **Drafts:** a post with `draft: true` shows in `npm run dev` only. The `example-*` files are worked examples; copy one to start, then delete them.
 - **Before the first post:** the home page leaves out its Blog section, and `/blog/` says that posts will appear there.
+- **Contents:** on windows 1100px and wider, the left margin lists the page's sections (on a post, its title and `##` headings) and marks the one being read; the right margin shows reading progress, the minutes left and Back to top. A post needs two or more `##` headings for the list; below 1100px the list sits under the post's summary instead.
 - **Preview cards:** when you publish a post, run `npm run build && npm run cards`, commit the new `public/og/<file-name>.png`, and the post's links show its own card. Until then they show the site's card.
 
 **In MDX**, two components are available without importing them:

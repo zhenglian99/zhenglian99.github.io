@@ -1,31 +1,12 @@
 ---
-// The ink back cover: how to write, where else to find me, and the colophon.
+// The ink back cover: the colophon. The contacts live in the side margins (MarginContacts.astro) and, on windows
+// too narrow for margins, on the title page.
 import Section from './Section.astro';
 import Seal from './Seal.astro';
-import Email from './Email.astro';
-import { site } from '../data/site';
-interface Props { short?: boolean }
-const { short = false } = Astro.props;
 ---
-<footer id="contact" class:list={['ink', { short }]}>
+<footer class="ink">
   <div class="wrap">
-    <Section as="div" zh="尺牍">
-      {short ? (
-        <>
-          <h2 class="lab" style="margin-bottom:14px">Contact</h2>
-          <p class="wt">Write to me: <Email /></p>
-        </>
-      ) : (
-        <>
-          <h2 class="lab" style="margin-bottom:18px">Contact</h2>
-          <p class="wt">Write to me</p>
-          <Email class="mail" />
-        </>
-      )}
-      <p class="elsewhere" style={short ? 'margin-top:12px' : undefined}>
-        <a href={site.github.url}><span class="u">GitHub</span> <span class="mono">{site.github.handle}</span></a>
-        <a href={site.linkedin.url}><span class="u">LinkedIn</span> <span class="mono">{site.linkedin.handle}</span></a>
-      </p>
+    <Section as="div" zh="牌记">
       <div class="colo"><div>
         <Seal kind="zhuwen" />
         <p><span class="lab">Colophon</span> Set in Crimson Pro and Xuandong Kaishu (<span lang="zh-Hans">玄冬楷书</span>), with IBM Plex Mono for dates, codes and labels. Built with Astro and served by GitHub Pages. &copy; {new Date().getFullYear()} Zheng Lian.</p>

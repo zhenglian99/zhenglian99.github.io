@@ -7,6 +7,7 @@ import Seal from '../components/Seal.astro';
 import Ledger from '../components/Ledger.astro';
 import Toc from '../components/Toc.astro';
 import Email from '../components/Email.astro';
+import Contents from '../components/Contents.astro';
 import { Content as About } from '../data/about.md';
 import portrait from '../assets/portrait.jpg';
 import { site } from '../data/site';
@@ -68,4 +69,11 @@ const latest = (await getPosts()).slice(0, 3);
       <Toc entries={latest} />
     </Section>
   )}
+
+  <Contents items={[
+    { href: '#about', label: 'About' },
+    { href: '#experience', label: 'Experience' },
+    { href: '#education', label: 'Education' },
+    ...(latest.length > 0 ? [{ href: '#blog', label: 'Blog' }] : []),
+  ]} />
 </Base>

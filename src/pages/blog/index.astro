@@ -5,7 +5,7 @@ import Toc from '../../components/Toc.astro';
 import { posts as getPosts } from '../../lib/content';
 const posts = await getPosts();
 ---
-<Base title="Blog" description="Posts by Zheng Lian." current="Blog" index short noindex={posts.length === 0}>
+<Base title="Blog" description="Posts by Zheng Lian." current="Blog" index noindex={posts.length === 0}>
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
     <Section zh="札记" first label="Blog">

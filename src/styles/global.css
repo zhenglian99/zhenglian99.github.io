@@ -105,7 +105,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
   .ink ::selection { background: rgb(224 112 92 / .38); color: var(--band-ink); }
 }
 /* A menu jump lands with room above the section's rule, not flush against the window's edge. */
-.sec[id], #contact, .article h2[id] { scroll-margin-top: clamp(16px, 3vw, 32px); }
+.sec[id], .article h2[id] { scroll-margin-top: clamp(16px, 3vw, 32px); }
 
 .wrap { max-width: calc(var(--measure) + 2 * var(--side)); margin: 0 auto; padding: 0 var(--side); }
 /* On a short page, the dark back cover still reaches the bottom of the window. */
@@ -209,22 +209,12 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .ink a { color: var(--band-ink); text-decoration-color: var(--band-mute); }
 .ink a:hover { color: var(--band-hover); text-decoration-color: var(--band-hover); }
 .ink a:focus-visible { outline-color: var(--band-hover); }
-.wt a { overflow-wrap: anywhere; }
-.wt { margin: 0 0 8px; font: italic 400 clamp(22px, 2.4vw, 28px)/1.3 var(--serif); color: #d9d3c6; }
-.mail { display: inline-block; font: 300 clamp(26px, 3.4vw, 46px)/1.2 var(--display); letter-spacing: -.015em; overflow-wrap: anywhere; }
-.elsewhere { margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 0 clamp(24px, 4vw, 56px); font-size: 19px; }
-.elsewhere a { display: inline-block; padding: 10px 0; text-decoration: none; }
-.elsewhere .u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--band-mute); }
-.elsewhere a:hover .u { text-decoration-color: var(--band-hover); }
-.elsewhere .mono { display: inline-block; margin-left: 4px; font-size: 13px; color: var(--band-mute); }
 .colo { margin-top: clamp(32px, 4vw, 52px); border: 2px solid var(--band-rule); padding: 3px; }
 .colo > div { border: 1px solid var(--band-rule); padding: clamp(18px, 3vw, 28px); display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; }
 .colo .seal { display: block; width: 52px; height: 52px; flex: none; }
 .colo p { flex: 1 1 300px; margin: 0; font: 16px/1.6 var(--serif); color: #c9c4b8; }
 .colo .lab { margin-right: 6px; font-size: 11px; letter-spacing: .16em; color: var(--band-ink); }
 .colo a { padding: 12px 0; font-size: 17px; }
-.ink.short > .wrap { padding-top: clamp(40px, 4.5vw, 60px); }
-.ink.short .sec { padding: 0 0 32px; }
 
 /* blog posts */
 .meta { margin: 0 0 18px; }
@@ -278,6 +268,108 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 @container (max-width: 801.98px) {
   .sn { float: none; display: block; width: auto; margin: .6em 0 1em; padding-left: 14px; border-left: 1px solid var(--red); }
 }
+/* Margin contents (Contents.astro), from 1100px up, in the desk beyond the frame. Both columns hang inside <main>,
+   so they ride on the paper from the opening double rule to the closing one, and never reach the back cover.
+   Left: the contents, flush against the frame, the entry being read in ink with the rails' fishtail beside it.
+   Right: the reading thread (the frame's thin rule inked by its thick one), the minutes left, and Back to top. */
+#top > main { position: relative; }
+.mg { display: none; }
+@media (width >= 1100px) {
+  .mg {
+    display: block; position: absolute;
+    top: clamp(12px, 1.6vw, 24px);                   /* level with the opening double rule */
+    bottom: calc(clamp(20px, 2.2vw, 32px) + 7px + var(--cn-h, 0px));   /* level with the closing one, less the room the
+                                                                         margin contacts need at their smallest */
+    --gap: clamp(20px, 3.4vw - 18px, 44px);          /* from the frame's thick rule */
+    width: min(212px, calc(50vw - 50% - var(--gut) - 7px - var(--gap) - 14px));
+  }
+  .mg[hidden] { display: none; }
+  .mg-l { right: calc(100% + var(--gut) + 7px + var(--gap)); text-align: right; }
+  .mg-r { left: calc(100% + var(--gut) + 7px + var(--gap)); }
+  .mg-in { position: sticky; top: 30px; }
+  /* A long list (a post with many headings, a short window) scrolls inside itself rather than run off the window, and
+     leaves room for the contacts below it; the padding keeps the fishtail inside its scroll box. */
+  .mg-l .mg-in {
+    --fx: calc(var(--gap) / 2 + 6px);
+    max-height: calc(100vh - 60px - var(--cn-h, 0px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    padding-right: var(--fx); margin-right: calc(-1 * var(--fx));
+  }
+  .mg-l .mg-in::-webkit-scrollbar { display: none; }
+  .mg .lab { font-size: 11px; line-height: 16px; letter-spacing: .16em; }
+  .mg-l .lab { margin: 0 0 10px; }
+  .mg-l ol { list-style: none; margin: 0; padding: 0; }
+  .mg-l li a { position: relative; display: block; padding: 4px 0; font: 16px/1.3 var(--serif); color: var(--i70); text-decoration: none; text-wrap: balance; }
+  .mg-l li.t a { font-style: italic; }   /* a post's own title, first in its list */
+  .mg-l li a:hover { color: var(--red); }
+  .mg-l li a[aria-current] { color: var(--ink); }
+  .mg-l li a::after { content: ''; position: absolute; top: 9px; right: calc(-1 * var(--gap) / 2 - 6px); width: 12px; height: 10px;
+    background: var(--ink); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 57.7%, 0 100%); opacity: 0; }
+  .mg-l li a[aria-current]::after { opacity: 1; }
+  .mg-l .mg-back { display: inline-block; margin-top: 14px; padding: 6px 0; font: 15px var(--serif); color: var(--i70); }
+  .mg-r .mg-in { padding-top: 34px; }
+  .thr { position: relative; width: 1px; height: clamp(150px, 24vh, 236px); margin: 0 0 14px; background: color-mix(in srgb, var(--i52) 45%, transparent); }
+  .thr[hidden], .mg-r .lab[hidden] { display: none; }
+  .thr b { position: absolute; left: -.5px; top: 0; width: 2px; height: calc(var(--p, 0) * 100%); background: var(--ink); }
+  .thr i { position: absolute; left: 0; width: 6px; height: 1px; background: var(--i52); }
+  .thr i.on { background: var(--ink); }
+  .mg-r .lab { margin: 0; }
+  .mg-up { display: inline-block; margin-top: 6px; padding: 6px 0; font: 15px var(--serif); color: var(--i70); text-decoration-color: var(--i52); }
+  .mg-up.off { visibility: hidden; }     /* until the reader has scrolled past the first screen */
+}
+@media (width >= 1100px) and (prefers-reduced-motion: no-preference) {
+  .mg-l li a { transition: color .2s; }
+  .mg-l li a::after { transition: opacity .2s; }
+}
+/* Below 1100px there is no desk: a post's contents fold into the page, under its summary. */
+.mg-fold { margin: clamp(20px, 2.6vw, 28px) 0 0; max-width: 30em; padding: 12px 0 4px; border-top: 1px solid var(--i16); border-bottom: 1px solid var(--i16); }
+.mg-fold .lab { margin: 0 0 4px; font-size: 11px; letter-spacing: .16em; }
+.mg-fold ol { list-style: none; margin: 0; padding: 0; counter-reset: c; }
+.mg-fold li { counter-increment: c; display: flex; gap: 12px; align-items: baseline; }
+.mg-fold li::before { content: counter(c); flex: none; width: 1.2em; font: 12px var(--mono); color: var(--i70); }
+.mg-fold a { display: block; padding: 5px 0; font-size: 17px; line-height: 1.35; color: var(--ink); text-decoration: none; }
+.mg-fold a:hover { color: var(--red); }
+@media (width >= 1100px) { .mg-fold { display: none; } }
+@media print { .mg { display: none; } }
+
+/* Margin contacts (MarginContacts.astro), from 1100px up: two columns placed exactly as the margin contents, each with
+   one block that sticks to the foot of the window and rests on the closing double rule when the page ends.
+   Left, centred on the contents' right edge: GitHub and LinkedIn as small seals. Right, on the reading thread's line:
+   the email, set vertically. Each stands on a hairline (the thread's own tone) running down to the window's edge.
+   A few lines in Base.astro shorten the hairline, fold the email onto two lines, or fade a block that would run into
+   the contents above it. Narrower windows have no margins: there the title page carries the same three links. */
+.cn { display: none; }
+@media (width >= 1100px) {
+  .cn {
+    display: flex; position: absolute; z-index: 1; flex-direction: column; justify-content: flex-end; pointer-events: none;
+    top: clamp(12px, 1.6vw, 24px); bottom: calc(clamp(20px, 2.2vw, 32px) + 7px);
+    --gap: clamp(20px, 3.4vw - 18px, 44px); --rh: clamp(36px, 16vh - 40px, 150px);
+    width: min(212px, calc(50vw - 50% - var(--gut) - 7px - var(--gap) - 14px));
+  }
+  .cn-l { right: calc(100% + var(--gut) + 7px + var(--gap)); align-items: flex-end; }
+  .cn-r { left: calc(100% + var(--gut) + 7px + var(--gap)); align-items: flex-start; }
+  .cn-s { position: sticky; bottom: 0; display: flex; flex-direction: column; pointer-events: auto; }
+  .cn-s.off { opacity: 0; visibility: hidden; }
+  .cn-l .cn-s { align-items: center; width: 20px; margin-right: -10px; }
+  .cn-r .cn-s { align-items: flex-start; margin-left: -7.5px; }
+  .cn-i { display: block; padding: 4px; margin: 0 -4px; }
+  .cn-i + .cn-i { margin-top: 4px; }
+  .cn-i .seal { display: block; width: 20px; height: 20px; }
+  .cn-i:hover .seal { filter: brightness(.86); }
+  .cn-r .em { display: block; writing-mode: vertical-rl; padding: 7px 4px; margin: 0 -4px; color: var(--i70); text-decoration: none; font: 400 11.5px/16px var(--mono); letter-spacing: .04em; }
+  .cn-r .em .em-p, .cn-r .em .em-d { font: inherit; letter-spacing: inherit; }
+  .cn-r .em:hover { color: var(--red); }
+  .cn-s.two .em-d { display: block; }   /* folded: "at cs.stanford.edu" becomes a second line */
+  .cn-rule { flex: none; width: 1px; height: var(--rh); margin-top: 12px; background: color-mix(in srgb, var(--i52) 45%, transparent); }
+  .cn-r .cn-rule { margin-left: 7.5px; }
+  .cn-s:has(a:hover) .cn-rule { background: var(--red); }
+}
+@media (width >= 1100px) and (prefers-reduced-motion: no-preference) {
+  .cn-s { transition: opacity .25s, visibility .25s; }
+}
+/* On the title page the same links show only where there are no margins to hold them. */
+@media (width >= 1100px) { .links { display: none; } }
+@media print { .cn { display: none; } }
+
 @media (width < 680px) {
   .sec { flex-direction: column; gap: 12px; }
   .rail { writing-mode: horizontal-tb; flex-basis: auto; line-height: 28px; letter-spacing: .24em; font-size: 17px; }
@@ -344,15 +436,10 @@ main:focus { outline: none; }
 .led td { padding: 5px 16px 5px 0; }
 .led .d { font-size: 12.5px; line-height: 22px; }
 
-/* back cover: a slim band; the colophon keeps its double rule */
-.ink > .wrap, .ink.short > .wrap { padding-top: clamp(28px, 3vw, 40px); }
-.ink .sec, .ink.short .sec { padding: 0 0 clamp(18px, 2vw, 26px); }
-.ink .bd { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
-.ink .bd > .lab { flex: 0 0 100%; }
-.wt { font-size: clamp(19px, 1.6vw, 22px); margin: 0; }
-.mail { font-size: clamp(19px, 5vw, 27px); padding: 10px 0; margin: -4px 0; }
-.elsewhere { flex: 0 0 100%; margin: 2px 0 0; gap: 0 28px; font-size: 17px; }
-.colo { flex: 0 0 100%; min-width: 0; margin-top: clamp(16px, 2vw, 24px); }
+/* back cover: a slim band holding the colophon, which keeps its double rule */
+.ink > .wrap { padding-top: clamp(28px, 3vw, 40px); }
+.ink .sec { padding: 0 0 clamp(18px, 2vw, 26px); }
+.colo { min-width: 0; margin-top: 0; }
 .colo > div { padding: 10px clamp(14px, 2vw, 20px); gap: 8px 20px; flex-wrap: nowrap; }
 .colo .seal { width: 34px; height: 34px; --seal: var(--band-hover); }  /* the red-outline studio seal, lighter cinnabar to read on the band */
 .colo p { font-size: 14.5px; line-height: 1.5; flex: 1 1 auto; max-width: 72ch; text-wrap: balance; }
@@ -386,7 +473,6 @@ main:focus { outline: none; }
   #about .prose { max-width: none; }
   #about .aside { display: block; float: right; width: 132px; min-width: 0; margin: -44px 0 4px 14px; shape-outside: circle(50%) border-box; shape-margin: 10px; }
   #about .portrait { width: auto; margin: 6px; }
-  .elsewhere { gap: 0 20px; }
   .colo > div { flex-wrap: wrap; }
   .colo a { margin-left: 0; }
 }

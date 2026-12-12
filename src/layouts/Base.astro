@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import BackCover from '../components/BackCover.astro';
+import MarginContacts from '../components/MarginContacts.astro';
 import { site } from '../data/site';
 import { posts } from '../lib/content';
 
@@ -12,15 +13,13 @@ interface Props {
   type?: 'website' | 'article';
   current?: 'Blog';
   index?: boolean;
-  /** The shorter back cover, for the blog pages. */
-  short?: boolean;
   /** Keep this page out of search results (404, empty index pages). */
   noindex?: boolean;
   /** The link preview card (see scripts/og_cards.py) and its description; the site's card by default. */
   image?: string;
   imageAlt?: string;
 }
-const { title, description = site.description, type = 'website', current, index, short = false, noindex = false, image = '/og.png', imageAlt = `${site.name}: ${site.tagline}` } = Astro.props;
+const { title, description = site.description, type = 'website', current, index, noindex = false, image = '/og.png', imageAlt = `${site.name}: ${site.tagline}` } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const hasPosts = (await posts()).length > 0;
@@ -76,9 +75,10 @@ const hasPosts = (await posts()).length > 0;
       <Header current={current} index={index} />
       <main id="main" tabindex="-1">
         <slot />
+        <MarginContacts />
       </main>
     </div>
-    <BackCover short={short} />
+    <BackCover />
     <script is:inline>
       (function () {
         var b = document.querySelector('.tgl'), r = document.documentElement;
@@ -93,6 +93,163 @@ const hasPosts = (await posts()).length > 0;
           paintBar();
           sync();
         });
+      })();
+      // The margin contents (Contents.astro): mark the entry being read, ink the thread to match, and on a post
+      // count the minutes left. Without this the list still works as plain links.
+      (function () {
+        var L = document.querySelector('.mg-l'), R = document.querySelector('.mg-r');
+        if (!L || !R) return;
+        var links = [].slice.call(L.querySelectorAll('li a'));
+        var items = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+        var thr = R.querySelector('.thr'), ticks = [].slice.call(thr.querySelectorAll('i'));
+        var lab = R.querySelector('.lab'), up = R.querySelector('.mg-up');
+        var art = document.querySelector('.article'), main = document.querySelector('#top > main');
+        var words = +R.getAttribute('data-words') || 0, pin = -1, settled = true, quiet = 0, shown = -1;
+        var box = L.querySelector('.mg-in');
+        thr.hidden = false;
+        function top(el) { return el.getBoundingClientRect().top + scrollY; }
+        function clamp(x) { return Math.min(1, Math.max(0, x)); }
+        function update() {
+          if (!R.offsetWidth) return;   // the margins are hidden below 1100px
+          var vh = innerHeight, y = scrollY, H = document.documentElement.scrollHeight, max = Math.max(0, H - vh);
+          var line = Math.min(0.3 * vh, 120);   // the reading line, this far down the window
+          // Where each entry becomes current: when its top reaches the reading line. Entries near the end of a page
+          // may never get there; those take turns over the last stretch of scrolling instead, the last at the bottom.
+          var at = items.map(function (el) { return el ? top(el) - line : Infinity; });
+          var k = 0; while (k < at.length && at[k] <= max) k++;
+          var from = k > 0 ? Math.max(0, at[k - 1]) : 0;
+          for (var j = k; j < at.length; j++) at[j] = from + (max - from) * (j - k + 1) / (at.length - k);
+          // An entry the reader jumped to (see below) is marked while the page sits where that jump lands: its top at
+          // its scroll margin, or the page's foot for an entry too near the end to get there. Back, Forward and reload
+          // can restore some other position for the same address; then the entry is marked by position as usual.
+          var pinned = false;
+          if (pin >= 0 && items[pin]) {
+            var el = items[pin], land = Math.min(max, Math.max(0, top(el) - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)));
+            pinned = Math.abs(y - land) <= 2;
+          }
+          var cur = -1;
+          if (pinned) cur = pin; else if (max > 0) at.forEach(function (s, i) { if (s <= y + 1) cur = i; });
+          links.forEach(function (a, i) { if (i === cur) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+          // A list taller than its room scrolls inside itself (see global.css): keep the marked entry in its view.
+          if (cur >= 0 && cur !== shown && box.scrollHeight > box.clientHeight) {
+            var a = links[cur];
+            if (a.offsetTop < box.scrollTop) box.scrollTop = a.offsetTop - 8;
+            else if (a.offsetTop + a.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = a.offsetTop + a.offsetHeight - box.clientHeight + 8;
+          }
+          shown = cur;
+          // The thread is a scale model of the text (a post's essay, or the whole page) with a tick at each entry. It is
+          // inked through the same points as the list, so it reaches an entry's tick just as the list marks that entry.
+          var start = top(art || main), end = art ? start + art.offsetHeight : H, span = Math.max(1, end - start);
+          var tk = items.map(function (el) { return el ? clamp((top(el) - start) / span) : 0; });
+          var pts = [[0, 0]];
+          at.forEach(function (s, i) { pts.push([Math.min(Math.max(0, s), max), tk[i]]); });
+          pts.push([Math.max(0, Math.min(max, end - line)), 1]);
+          var p = 0;
+          if (pinned) p = tk[cur];
+          else pts.forEach(function (q, i) {
+            if (q[0] > y) return;
+            var n = pts[i + 1];
+            p = n && n[0] > y ? q[1] + (n[1] - q[1]) * (y - q[0]) / (n[0] - q[0]) : q[1];
+          });
+          thr.style.setProperty('--p', p.toFixed(4));
+          tk.forEach(function (t, i) { ticks[i].style.top = (t * 100).toFixed(2) + '%'; ticks[i].classList.toggle('on', i <= cur); });
+          // Minutes left, never more than the post's own "min read" (the same count, rounded the same way).
+          if (art && words) {
+            var total = Math.max(1, Math.round(words / 230));
+            lab.hidden = false;
+            lab.textContent = p >= 0.999 ? 'The end' : Math.min(total, Math.ceil(words / 230 * (1 - p))) + ' min left';
+          }
+          up.classList.toggle('off', y < vh * 0.8);
+        }
+        var queued = 0;
+        function later() { if (!queued) queued = requestAnimationFrame(function () { queued = 0; update(); }); }
+        // A jump (a contents or menu link, a link from elsewhere, back or forward) marks its target, even when the
+        // target is too near the end of the page to reach the reading line. The mark holds while the jump's own
+        // scrolling runs, until it has been still for a moment; after that the reader's next scroll releases it,
+        // and so do the wheel, a touch, a key or a click straight away.
+        // The quiet moment only counts once the page has loaded, so the browser's own scroll to an address's entry
+        // (which can come late, after images and fonts) never releases the mark.
+        function hold() { settled = false; clearTimeout(quiet); quiet = setTimeout(function () { if (document.readyState === 'complete') settled = true; }, 200); }
+        function pinTo(hash) {
+          pin = -1;
+          for (var i = 0; i < links.length; i++) if (links[i].hash === hash) pin = i;
+          hold();
+          later();
+        }
+        function release() { if (pin >= 0) { pin = -1; later(); } }
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('a[href^="#"]');
+          if (a) pinTo(a.hash);
+        });
+        addEventListener('hashchange', function () { pinTo(location.hash); });
+        ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) { addEventListener(t, release, { passive: true }); });
+        addEventListener('scroll', function () {
+          if (pin >= 0) { if (settled) pin = -1; else hold(); }
+          later();
+        }, { passive: true });
+        addEventListener('resize', later);
+        addEventListener('load', function () { if (pin >= 0) hold(); later(); });
+        if (document.fonts) document.fonts.ready.then(function () { if (pin >= 0) hold(); later(); });
+        if (location.hash) pinTo(location.hash); else update();
+      })();
+      // The margin contacts (MarginContacts.astro) stand at the foot of the window. As the page ends, their hairlines
+      // shorten with the paper (down to 24px) before the blocks ride up on it, and the contents above end early
+      // enough to leave them room, so at the bottom of a page the contacts are always shown. Elsewhere each block
+      // keeps 28px clear of what is shown above it (or of the opening rule, on a page with no contents): its hairline
+      // shortens first, then the email folds onto two lines, then the block steps aside until there is room again.
+      // Both hairlines keep one length.
+      (function () {
+        var cs = [].slice.call(document.querySelectorAll('.cn-s'));
+        if (!cs.length) return;
+        var mgL = document.querySelector('.mg-l'), mgR = document.querySelector('.mg-r');
+        function reserve() {   // on load, resize and once fonts are in: the room each block needs at its smallest
+          cs.forEach(function (c) {
+            var mg = c.parentElement.classList.contains('cn-l') ? mgL : mgR;
+            if (!mg) return;
+            if (!c.offsetWidth) { mg.style.removeProperty('--cn-h'); return; }
+            var rule = c.querySelector('.cn-rule'), cls = c.className, h = rule.style.height;
+            c.classList.remove('off');
+            if (c.querySelector('.em')) c.classList.add('two');
+            rule.style.height = '24px';
+            mg.style.setProperty('--cn-h', c.offsetHeight + 28 + 'px');
+            c.className = cls; rule.style.height = h;
+          });
+        }
+        function shownBottom(el) {   // the lowest part of a block that is actually shown
+          var b = -Infinity;
+          [].forEach.call(el.children, function (k) { if (k.offsetHeight && getComputedStyle(k).visibility !== 'hidden') b = Math.max(b, k.getBoundingClientRect().bottom); });
+          return b;
+        }
+        function fit() {
+          if (!cs[0].offsetWidth) return;   // no margins below 1100px
+          var vh = innerHeight;
+          var plan = cs.map(function (c) {
+            var col = c.parentElement, rule = c.querySelector('.cn-rule');
+            var above = document.querySelector((col.classList.contains('cn-l') ? '.mg-l' : '.mg-r') + ' .mg-in');
+            c.classList.remove('off', 'two');
+            rule.style.height = '';
+            var most = Math.max(24, rule.offsetHeight - Math.max(0, vh - col.getBoundingClientRect().bottom));
+            function room() {   // the space left above this block, with its hairline at 24px
+              rule.style.height = '24px';
+              var lim = above && above.offsetWidth ? shownBottom(above) + 28 : col.getBoundingClientRect().top;
+              return c.getBoundingClientRect().top - lim;
+            }
+            var r = room();
+            if (r < 0 && c.querySelector('.em')) { c.classList.add('two'); r = room(); }
+            return { c: c, rule: rule, off: r < 0, h: Math.min(most, 24 + Math.max(0, r)) };
+          });
+          var h = Math.min.apply(null, plan.filter(function (p) { return !p.off; }).map(function (p) { return p.h; }).concat([Infinity]));
+          plan.forEach(function (p) { p.c.classList.toggle('off', p.off); p.rule.style.height = (p.off ? 24 : h) + 'px'; });
+        }
+        var queued = 0;
+        function later() { if (!queued) queued = requestAnimationFrame(function () { queued = 0; fit(); }); }
+        function again() { reserve(); later(); }
+        addEventListener('scroll', later, { passive: true });
+        addEventListener('resize', again);
+        addEventListener('load', again);
+        if (document.fonts) document.fonts.ready.then(again);
+        reserve();
+        fit();
       })();
       // The email address is only put together when someone clicks, so it never sits in the page.
       document.querySelectorAll('a.em').forEach(function (a) {

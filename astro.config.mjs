@@ -34,7 +34,7 @@ export default defineConfig({
   redirects: {
     '/about': '/#about',
     '/resume': '/#experience',
-    '/contact': '/#contact',
+    '/contact': '/',
     '/stats': '/',
     '/projects': '/',
     '/writing': '/blog/',
