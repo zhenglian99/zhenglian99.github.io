@@ -5,7 +5,7 @@ import Header from '../components/Header.astro';
 import Fishtail from '../components/Fishtail.astro';
 import MarginContacts from '../components/MarginContacts.astro';
 import { site } from '../data/site';
-import { posts } from '../lib/content';
+import { posts, isoDate } from '../lib/content';
 
 interface Props {
   title?: string;
@@ -15,14 +15,26 @@ interface Props {
   index?: boolean;
   /** Keep this page out of search results (404, empty index pages). */
   noindex?: boolean;
-  /** The link preview card (see scripts/og_cards.py) and its description; the site's card by default. */
+  /** The link preview card (see scripts/og_cards.py) and what it shows, in words; the site's card by default. */
   image?: string;
   imageAlt?: string;
+  /** A post's dates and tags, for the article:* meta. */
+  article?: { published: Date; modified?: Date; tags?: string[] };
+  /** Structured data for search engines (schema.org JSON-LD): the home page's Person, a post's BlogPosting. */
+  ld?: Record<string, unknown>;
 }
-const { title, description = site.description, type = 'website', current, index, noindex = false, image = '/og.png', imageAlt = `${site.name}: ${site.tagline}` } = Astro.props;
+const role = site.role.charAt(0).toLowerCase() + site.role.slice(1);
+const {
+  title, description = site.description, type = 'website', current, index, noindex = false,
+  image = '/og.jpg', imageAlt = `Title card: ${site.name}, ${role}, with a portrait`, article, ld,
+} = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const hasPosts = (await posts()).length > 0;
+// A post's shared link is titled by the post alone (og:site_name names the site); every other page by its full title.
+const ogTitle = type === 'article' && title ? title : fullTitle;
+// JSON-LD sits in a script tag: escape "<" so no text in it can close the tag early.
+const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="en">
@@ -37,14 +49,20 @@ const hasPosts = (await posts()).length > 0;
     <meta name="theme-color" content="#161d29" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:title" content={ogTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:image:type" content={image.endsWith('.png') ? 'image/png' : 'image/jpeg'} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {article && <meta property="article:published_time" content={isoDate(article.published)} />}
+    {article?.modified && <meta property="article:modified_time" content={isoDate(article.modified)} />}
+    {article && <meta property="article:author" content={new URL('/', Astro.site)} />}
+    {article?.tags?.map((t) => <meta property="article:tag" content={t} />)}
+    {json && <script is:inline type="application/ld+json" set:html={json} />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -56,7 +74,9 @@ const hasPosts = (await posts()).length > 0;
     <Font cssVariable="--font-mono" />
     <Font cssVariable="--font-zh" />
     <script is:inline>
-      try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+      // Without light-dark() (Safari before 17.5, Chrome before 123) the page is light only (global.css): pin it.
+      var themes = window.CSS && CSS.supports && CSS.supports('color', 'light-dark(#000, #fff)');
+      try { var t = themes ? localStorage.getItem('theme') : 'light'; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
       // Phones tint their browser bar from theme-color: paint it the paper of the theme chosen with the toggle,
       // or, with no choice made, of the system's theme (the two theme-color tags above, by media query;
       // they must stay above this script, which runs while the head is still being read).
@@ -81,19 +101,23 @@ const hasPosts = (await posts()).length > 0;
       </main>
     </div>
     <script is:inline>
+      // The theme toggle. A click back to the system's theme forgets the choice, so the page follows the system again;
+      // other open tabs, and a page restored by Back, follow a click.
       (function () {
-        var b = document.querySelector('.tgl'), r = document.documentElement;
-        if (!b) return;
-        function dark() { var t = r.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+        var b = document.querySelector('.tgl'), r = document.documentElement, sys = matchMedia('(prefers-color-scheme: dark)');
+        if (!b || !themes) return;
+        function dark() { var t = r.dataset.theme; return t ? t === 'dark' : sys.matches; }
         function sync() { b.setAttribute('aria-label', dark() ? 'Switch to light theme' : 'Switch to dark theme'); }
+        function show(t) { if (t === 'light' || t === 'dark') r.dataset.theme = t; else delete r.dataset.theme; paintBar(); sync(); }
         b.hidden = false; sync();
         b.addEventListener('click', function () {
-          var t = dark() ? 'light' : 'dark';
-          r.dataset.theme = t;
-          try { localStorage.setItem('theme', t); } catch (e) {}
-          paintBar();
-          sync();
+          var t = dark() ? 'light' : 'dark', own = t === (sys.matches ? 'dark' : 'light');
+          try { if (own) localStorage.removeItem('theme'); else localStorage.setItem('theme', t); } catch (e) {}
+          show(own ? null : t);
         });
+        sys.addEventListener('change', sync);
+        addEventListener('storage', function (e) { if (e.key === 'theme' || e.key === null) show(e.newValue); });
+        addEventListener('pageshow', function (e) { if (e.persisted) try { show(localStorage.getItem('theme')); } catch (x) {} });
       })();
       // The margin contents (Contents.astro): mark the entry being read, ink the thread to match, and on a post
       // count the minutes left. Without this the list still works as plain links.
@@ -109,6 +133,15 @@ const hasPosts = (await posts()).length > 0;
         var box = L.querySelector('.mg-in');
         thr.hidden = false;
         function top(el) { return el.getBoundingClientRect().top + scrollY; }
+        // A list taller than its room scrolls inside itself (see global.css): keep an entry in its view, with room
+        // for the focus ring. Used for the marked entry, and for a link reached with the keyboard (Firefox leaves
+        // one that is partly hidden where it is).
+        function reveal(a) {
+          if (box.scrollHeight <= box.clientHeight) return;
+          if (a.offsetTop < box.scrollTop) box.scrollTop = a.offsetTop - 8;
+          else if (a.offsetTop + a.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = a.offsetTop + a.offsetHeight - box.clientHeight + 8;
+        }
+        box.addEventListener('focusin', function (e) { if (e.target !== box) reveal(e.target); });
         function clamp(x) { return Math.min(1, Math.max(0, x)); }
         function update() {
           if (!R.offsetWidth) return;   // the margins are hidden below 1100px
@@ -130,14 +163,12 @@ const hasPosts = (await posts()).length > 0;
           }
           var cur = -1;
           if (pinned) cur = pin; else if (max > 0) at.forEach(function (s, i) { if (s <= y + 1) cur = i; });
-          links.forEach(function (a, i) { if (i === cur) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
-          // A list taller than its room scrolls inside itself (see global.css): keep the marked entry in its view.
-          if (cur >= 0 && cur !== shown && box.scrollHeight > box.clientHeight) {
-            var a = links[cur];
-            if (a.offsetTop < box.scrollTop) box.scrollTop = a.offsetTop - 8;
-            else if (a.offsetTop + a.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = a.offsetTop + a.offsetHeight - box.clientHeight + 8;
-          }
-          shown = cur;
+          // The list marks the current entry only where it shows it: below 1240px a post's title is not in the list, so
+          // there no entry is marked until the first heading. The thread below still counts the title's tick.
+          var mark = cur >= 0 && links[cur].getClientRects().length ? cur : -1;
+          links.forEach(function (a, i) { if (i === mark) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+          if (mark >= 0 && mark !== shown) reveal(links[mark]);
+          shown = mark;
           // The thread is a scale model of the text (a post's essay, or the whole page) with a tick at each entry. It is
           // inked through the same points as the list, so it reaches an entry's tick just as the list marks that entry.
           var start = top(art || main), end = art ? start + art.offsetHeight : H, span = Math.max(1, end - start);
@@ -196,9 +227,9 @@ const hasPosts = (await posts()).length > 0;
       // The margin contacts (MarginContacts.astro) stand at the foot of the window. As the page ends, their hairlines
       // shorten with the paper (down to 24px) before the blocks ride up on it, and the contents above end early
       // enough to leave them room, so at the bottom of a page the contacts are always shown. Elsewhere each block
-      // keeps 28px clear of what is shown above it (or of the opening rule, on a page with no contents): its hairline
-      // shortens first, then the email folds onto two lines, then the block steps aside until there is room again.
-      // Both hairlines keep one length.
+      // keeps 28px clear of what is shown above it (or, on a page with no contents, of the opening rule, and never
+      // rises past the window's top): its hairline shortens first, then the email folds onto two lines, then the
+      // block steps aside until there is room again. Both hairlines keep one length.
       (function () {
         var cs = [].slice.call(document.querySelectorAll('.cn-s'));
         if (!cs.length) return;
@@ -206,14 +237,23 @@ const hasPosts = (await posts()).length > 0;
         function reserve() {   // on load, resize and once fonts are in: the room each block needs at its smallest
           cs.forEach(function (c) {
             var mg = c.parentElement.classList.contains('cn-l') ? mgL : mgR;
-            if (!mg) return;
-            if (!c.offsetWidth) { mg.style.removeProperty('--cn-h'); return; }
-            var rule = c.querySelector('.cn-rule'), cls = c.className, h = rule.style.height;
+            if (!c.offsetWidth) { if (mg) mg.style.removeProperty('--cn-h'); return; }
+            var rule = c.querySelector('.cn-rule'), cls = c.className, h = rule.style.height, wf = c.querySelector('.wf');
             c.classList.remove('off');
             if (c.querySelector('.em')) c.classList.add('two');
+            if (wf) c.classList.add('wf-bi');
             rule.style.height = '24px';
-            mg.style.setProperty('--cn-h', c.offsetHeight + 28 + 'px');
+            // The brush (global.css), where it is drawn: where even the folded pair would not fit its column at the
+            // page's end (very large text can make it so), the address is set plain, as it is without the brush. At
+            // the end the column runs to the closing rule, from the window's top (or, on a page with no contents,
+            // from the opening rule, if that is lower).
+            var box = c.parentElement.getBoundingClientRect(), end = document.documentElement.scrollHeight - innerHeight - scrollY;
+            var space = box.bottom - end - (mg ? 0 : Math.max(0, box.top - end));
+            c.bare = !!(wf && wf.getBoundingClientRect().height) && c.offsetHeight > space;   // an svg has no offsetHeight
+            if (c.bare) c.classList.remove('wf-bi');
+            if (mg) mg.style.setProperty('--cn-h', c.offsetHeight + 28 + 'px');
             c.className = cls; rule.style.height = h;
+            if (wf) c.classList.toggle('wf-bi', !c.bare);
           });
         }
         function shownBottom(el) {   // the lowest part of a block that is actually shown
@@ -228,11 +268,12 @@ const hasPosts = (await posts()).length > 0;
             var col = c.parentElement, rule = c.querySelector('.cn-rule');
             var above = document.querySelector((col.classList.contains('cn-l') ? '.mg-l' : '.mg-r') + ' .mg-in');
             c.classList.remove('off', 'two');
+            if (c.querySelector('.wf')) c.classList.toggle('wf-bi', !c.bare);
             rule.style.height = '';
             var most = Math.max(24, rule.offsetHeight - Math.max(0, vh - col.getBoundingClientRect().bottom));
             function room() {   // the space left above this block, with its hairline at 24px
               rule.style.height = '24px';
-              var lim = above && above.offsetWidth ? shownBottom(above) + 28 : col.getBoundingClientRect().top;
+              var lim = above && above.offsetWidth ? shownBottom(above) + 28 : Math.max(0, col.getBoundingClientRect().top);
               return c.getBoundingClientRect().top - lim;
             }
             var r = room();   // 0 when the contents rest on their foot, which Firefox can measure as -0.00002
@@ -246,9 +287,15 @@ const hasPosts = (await posts()).length > 0;
         function later() { if (!queued) queued = requestAnimationFrame(function () { queued = 0; fit(); }); }
         function again() { reserve(); later(); }
         addEventListener('scroll', later, { passive: true });
-        addEventListener('resize', again);
+        addEventListener('resize', function () { again(); setTimeout(again, 0); });   // WebKit can still have the old styles
         addEventListener('load', again);
         if (document.fonts) document.fonts.ready.then(again);
+        // The brush is drawn only where the page keeps its own colours and contrast, in windows at least 600px tall
+        // (global.css): measure again when either changes, a moment later, once the new styles apply.
+        ['(forced-colors: active)', '(prefers-contrast: more)', '(min-height: 600px)'].forEach(function (q) {
+          var m = matchMedia(q);
+          if (m.addEventListener) m.addEventListener('change', function () { setTimeout(again, 0); });
+        });
         reserve();
         fit();
       })();

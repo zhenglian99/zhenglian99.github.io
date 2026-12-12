@@ -23,6 +23,8 @@ export function dateRange(start: string, end?: string): string {
 const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opts, timeZone: 'UTC' });
 export const monthYear = (d: Date) => fmt({ month: 'long', year: 'numeric' }).format(d);
 export const longDate = (d: Date) => fmt({ month: 'long', day: 'numeric', year: 'numeric' }).format(d);
+/** A date for machines (ISO 8601). A post dated by the day alone stays a day, so no time zone can move it to the day before. */
+export const isoDate = (d: Date) => (d.toISOString().endsWith('T00:00:00.000Z') ? d.toISOString().slice(0, 10) : d.toISOString());
 
 /** About 230 words a minute. */
 export const readingTime = (body = '') => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 230));

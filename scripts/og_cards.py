@@ -1,15 +1,17 @@
 """Draw the link preview cards (Open Graph images) that LinkedIn, Slack, iMessage and others show for a link.
 
 Each card is the book's title page at 1200 x 630: paper, a four-sided double border (四周双边), the fishtail and
-vertical label, and the site's own type. The home card has the name, its seal, the tagline and the portrait; a post's
-card has its date and title. The text is read from the built pages, so the cards always match the site.
+vertical label, and the site's own type. The home card has the name, its seal, the tagline, the role and the portrait;
+a post's card has its date, title and summary. The text is read from the built pages, so the cards always match the
+site. Chat apps show a card about 360px wide, so every line on it stays large enough to read at that size.
+Cards are JPEG (quality 86): the paper grain makes a PNG of one about 240 KB, five times the size.
 
 The outputs are committed, so a normal build never runs this. Run it after `npm run build` when the name,
 tagline, role or portrait changes, or when a post is published:
   npm run build && npm run cards
 
-Writes public/og.png (used by every page) and public/og/<post>.png (used by that post; a post without one
-uses public/og.png). Then build again, so dist/ has them too.
+Writes public/og.jpg (used by every page) and public/og/<post>.jpg (used by that post; a post without one
+uses public/og.jpg). Then build again, so dist/ has them too.
 Needs Playwright for Python: pip install playwright && python3 -m playwright install chromium
 To try the cards on draft posts, point it at the dev server: --from http://localhost:4321 --out /tmp/cards
 """
@@ -43,7 +45,10 @@ CARD = """
   .nm { margin: 0; font: 300 118px/.95 var(--display); letter-spacing: -.02em; white-space: nowrap; }
   .nm .seal { width: 40px; height: 40px; margin-left: 18px; vertical-align: baseline; }
   .tt { margin: 30px 0 0; font: italic 400 38px/1.25 var(--serif); }
+  .role { margin: 12px 0 0; font: italic 400 30px/1.25 var(--serif); color: #3a414c; }
   .ttl { margin: 0; font: 300 84px/1.04 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+  .dk { margin: 22px 0 0; max-width: 30em; font: italic 400 30px/1.3 var(--serif); color: #3a414c; text-wrap: pretty;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .foot { position: absolute; left: 168px; right: 86px; bottom: 84px; display: flex; justify-content: space-between;
         align-items: baseline; padding-top: 18px; border-top: 1px solid #1c2533;
         font: 500 17px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: #5d6168; }
@@ -89,15 +94,16 @@ def draw(page, base, kind, zh, body, left, right, out):
             .replace('__BODY__', body).replace('__LEFT__', esc(left)).replace('__RIGHT__', esc(right)))
     page.evaluate("h => { document.body.innerHTML = h; document.body.style.display = 'block'; }", html)
     page.evaluate("() => document.fonts.ready")
-    # A long post title steps down in size until it fits above the foot rule.
+    # A long post title steps down in size until it and the summary under it fit above the foot rule.
     page.evaluate("""() => {
       const t = document.querySelector('.ttl'); if (!t) return;
+      const m = document.querySelector('.main'), room = document.querySelector('.foot').getBoundingClientRect().top - 36;
       let px = 84;
-      while (px > 44 && t.getBoundingClientRect().bottom > 630 - 84 - 40) { px -= 4; t.style.fontSize = px + 'px'; }
+      while (px > 44 && m.getBoundingClientRect().bottom > room) { px -= 4; t.style.fontSize = px + 'px'; }
     }""")
     page.wait_for_timeout(300)
     out.parent.mkdir(parents=True, exist_ok=True)
-    page.screenshot(path=str(out), clip={'x': 0, 'y': 0, 'width': 1200, 'height': 630})
+    page.screenshot(path=str(out), type='jpeg', quality=86, clip={'x': 0, 'y': 0, 'width': 1200, 'height': 630})
     try:
         shown = out.relative_to(ROOT)
     except ValueError:
@@ -108,7 +114,7 @@ def draw(page, base, kind, zh, body, left, right, out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--from', dest='src', help='read the pages from this server instead of dist/')
-    ap.add_argument('--out', default=str(ROOT / 'public'), help='where og.png and og/ go (default: public/)')
+    ap.add_argument('--out', default=str(ROOT / 'public'), help='where og.jpg and og/ go (default: public/)')
     args = ap.parse_args()
     out = pathlib.Path(args.out)
 
@@ -135,9 +141,10 @@ def main():
         page.goto(base + '/blog/', wait_until='networkidle')
         posts = page.evaluate("() => [...document.querySelectorAll('.toc a')].map(a => new URL(a.href).pathname)")
 
-        body = (f'<div class="main"><h1 class="nm">{esc(home["name"])}{home["seal"]}</h1><p class="tt">{esc(home["tagline"])}</p></div>'
+        body = (f'<div class="main"><h1 class="nm">{esc(home["name"])}{home["seal"]}</h1><p class="tt">{esc(home["tagline"])}</p>'
+                f'<p class="role">{esc(role())}</p></div>'
                 f'<figure class="pt"><img src="{portrait}" alt=""></figure>')
-        draw(page, base, 'home', '卷首', body, role(), home['host'], out / 'og.png')
+        draw(page, base, 'home', '卷首', body, home['host'], '', out / 'og.jpg')
 
         for path in posts:
             slug = path.strip('/').split('/')[-1]
@@ -145,9 +152,11 @@ def main():
             post = page.evaluate("""() => ({
               title: document.querySelector('.ttl').textContent.trim(),
               date: document.querySelector('.meta time').textContent.trim(),
+              deck: document.querySelector('.deck')?.textContent.trim() ?? '',
             })""")
-            body = f'<div class="main"><p class="lab">Blog &middot; {esc(post["date"])}</p><h1 class="ttl">{esc(post["title"])}</h1></div>'
-            draw(page, base, 'post', '札记', body, home['name'], home['host'] + '/blog', out / 'og' / f'{slug}.png')
+            body = (f'<div class="main"><p class="lab">Blog &middot; {esc(post["date"])}</p><h1 class="ttl">{esc(post["title"])}</h1>'
+                    f'<p class="dk">{esc(post["deck"])}</p></div>')
+            draw(page, base, 'post', '札记', body, home['name'], home['host'] + '/blog', out / 'og' / f'{slug}.jpg')
         browser.close()
     if srv:
         srv.shutdown()

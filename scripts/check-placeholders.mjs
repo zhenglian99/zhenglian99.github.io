@@ -6,12 +6,17 @@ import { join, relative } from 'node:path';
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
 const ALLOW = new Set(['[sic]', '[first_name]', '[last_initial]']); // bracketed text that is real copy
+// Every string in a value: the structured data search engines read (JSON-LD) is copy too.
+const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 const found = [];
 for (const file of walk('dist').filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(file, 'utf8');
   // Copy that lives in attributes (meta descriptions, alt text, labels) is checked too.
   const attrs = [...html.matchAll(/\s(?:content|alt|title|aria-label)="([^"]*)"/g)].map((m) => m[1]).join(' ');
-  const text = (html.replace(/<(script|style|pre|code|kbd|samp)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, '') + ' ' + attrs).replace(/&#?\w+;/g, ' ');
+  const ld = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)]
+    .flatMap((m) => strings(JSON.parse(m[1])))
+    .join(' ');
+  const text = (html.replace(/<(script|style|pre|code|kbd|samp)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, '') + ' ' + attrs).replace(/&#?\w+;/g, ' ') + ' ' + ld;
   // A placeholder may be hard-wrapped over several lines.
   for (const m of text.matchAll(/\[[^\[\]]{3,300}\]/g)) {
     const hit = m[0].replace(/\s+/g, ' ');

@@ -7,14 +7,16 @@
   --paper: light-dark(#f4eee2, #161d29);
   /* The page as an open book on a desk: the paper colour with a faint grain tile; beside the text, the printed border
      of a woodblock page (左右双边: a thin rule inside, a thick one outside), which closes under the text at the
-     page's end (the closed leaf, at the bottom of this file); and the paper beyond it a shade apart
+     page's end, where the leaf winds onto its rod (the leaf wound on its rod, near the bottom of this file); and the
+     paper beyond it a shade apart
      (darker by day, lighter at night). */
   --frame: rgb(28 37 51 / .15);   /* not light-dark(): some browsers reject it inside gradients; dark is set below */
   --desk: rgb(28 37 51 / .035);
   --grain: url(/tex/silan-light.webp);
   --gut: 32px;    /* the frame sits this far outside the text */
-  /* The paper under the closing double rule, where the page ends: a deep bottom margin; from 1100px up the frame's
-     bottom border, then the desk (--dd), take it (the closed leaf, below). */
+  /* The paper under the closing double rule, where the page ends: a deep bottom margin; from 1100px up the gutter,
+     the border's thin bottom rule, the blank paper, the roll and the desk (--dd) take it (the leaf wound on its rod,
+     below). */
   --foot: clamp(72px, 9vw, 132px);
   --dd: 0px;      /* the desk under the leaf */
   /* The page: the text block takes the golden section of the window (61.8%), so the two margins together
@@ -52,10 +54,11 @@
 @supports (width: round(down, 1.5px, 1px)) {
   :root { --mw: round(down, calc(max(var(--side), (100% - var(--measure)) / 2) - var(--gut)), 1px); }
 }
-/* Browsers without light-dark() (Safari before 17.5, Chrome before 123) get the light theme. */
+/* Browsers without light-dark() (Safari before 17.5, Chrome before 123) get the light theme, scrollbars and form
+   controls included; Base.astro pins data-theme='light' there and keeps the toggle hidden. */
 @supports not (color: light-dark(#000, #fff)) {
   html, html[data-theme='dark'] { background-color: #f4eee2 !important; }
-  :root { --frame: rgba(28, 37, 51, .15); --desk: rgba(28, 37, 51, .035); --paper: #f4eee2; --ink: #1c2533; --i86: #3a414c; --i70: #5d6168; --i52: #848587; --i16: #d1cec6; --slot: #e8e0cf; --red: #ad3428; --seal: #ad3428; }
+  :root { color-scheme: light; --frame: rgba(28, 37, 51, .15); --desk: rgba(28, 37, 51, .035); --paper: #f4eee2; --ink: #1c2533; --i86: #3a414c; --i70: #5d6168; --i52: #848587; --i16: #d1cec6; --slot: #e8e0cf; --red: #ad3428; --seal: #ad3428; }
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
@@ -92,6 +95,7 @@ body {
   color: var(--i86);
   font: 400 19px/1.6 var(--serif);
   font-variant-numeric: lining-nums;
+  font-synthesis: none;   /* never a smeared fake bold or slanted fake italic: each weight and style is a real cut */
 }
 :lang(zh-Hans) { font-family: var(--zh); font-weight: 400; }
 img { max-width: 100%; height: auto; }
@@ -117,9 +121,10 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .lab { margin: 0; font: 500 12px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--i70); }
 
 /* header */
-.hd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(16px, 2.4vw, 32px); padding: 10px 0; border-bottom: 1px solid var(--i16); }
+.hd { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(16px, 2.4vw, 32px); padding: 10px 0; border-bottom: 1px solid var(--i16); }
 .skip { position: absolute; left: -9999px; }
-.skip:focus { left: clamp(20px, 5vw, 64px); top: 8px; z-index: 10; padding: 10px 14px; background: var(--paper); color: var(--ink); outline: 2px solid var(--red); }
+/* on the leaf at every width, over the name in the running head, inside the frame */
+.skip:focus { left: 0; top: 8px; z-index: 10; padding: 10px 14px; background: var(--paper); color: var(--ink); outline: 2px solid var(--red); }
 .brand { display: flex; align-items: center; gap: 14px; min-height: 44px; margin-right: auto; text-decoration: none; }
 .brand .disc { display: block; width: 36px; height: 36px; flex: none; }
 .brand span { font: 400 13px var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--ink); }
@@ -151,7 +156,7 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .hgrp .h2 { margin: 0; }
 .aux { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; font-size: 17px; }
 .aux a { display: inline-block; padding: 10px 0; }
-.name, .h2, .ttl, .deck, .toc a { text-wrap: balance; }
+.name, .h2, .ttl, .deck, .toc .tt, .tcap, .pn .t { text-wrap: balance; }
 .prose p, .article p { text-wrap: pretty; }
 .ttl, .name { overflow-wrap: break-word; hyphens: auto; }
 
@@ -162,27 +167,35 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .one { margin: 0; font: italic 400 clamp(24px, 2.6vw, 32px)/1.3 var(--serif); color: var(--ink); }
 .links { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 19px; }
 .links .em, .links a { display: inline-block; padding: 10px 0; overflow-wrap: anywhere; }
+.links .em-p { white-space: normal; }   /* very large text folds the pattern at its <wbr> (Email.astro, `fold`) rather
+   than running off the screen; at the page's own size the pattern is far shorter than the line and never breaks */
 
 /* about */
 .cols { display: flex; flex-wrap: wrap; gap: 32px clamp(40px, 5vw, 72px); align-items: flex-start; }
-.prose { flex: 1 1 440px; max-width: 30em; }  /* a book's measure: about 70 characters a line */
-.prose p { margin: 0 0 1em; }
+.prose { flex: 1 1 440px; max-width: 28em; }  /* a book's measure: about 66 characters a line */
+/* One paragraph convention for the About text and posts: half a line (.8em of the 30.4px line) between paragraphs. */
+.prose p { margin: 0 0 .8em; }
 .prose > :last-child { margin-bottom: 0; }
 .aside { flex: 0 1 280px; min-width: 220px; }
 .portrait { position: relative; margin: 8px; width: calc(100% - 16px); }
 .portrait img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; outline: 1px solid var(--i52); outline-offset: 6px; }
 
 /* ledgers: plain tables */
-.led { width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; font-size: 21px; line-height: 1.35; color: var(--ink); }
-.led th { padding: 0 16px 10px 0; border-bottom: 1px solid var(--ink); font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; text-align: left; color: var(--i70); }
+.led { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 21px; line-height: 1.35; color: var(--ink); }
+.led th { padding: 0 16px 10px 0; border-bottom: 1px solid var(--ink); font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; text-align: left; color: var(--i70); overflow-wrap: anywhere; }  /* large text breaks a head inside its column, not past the table's edge */
 .led td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--i16); vertical-align: baseline; }
 .led th:last-child, .led td:last-child { padding-right: 0; }
 .led th:first-child { width: 22%; }
 .led th:last-child { width: 78%; }
 .led .d { font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; color: var(--i70); }
 .led .o { font-style: italic; }
-.ro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2px 16px; align-items: baseline; }
+.ro { display: grid; grid-template-columns: minmax(min-content, 1.25fr) minmax(min-content, 1fr); gap: 2px 16px; align-items: baseline; }
+/* min-content: under very large text the longest word of a role or an organization widens its column (the ledger may
+   then run past the window, and the page scrolls sideways) rather than run under the text beside it. At the page's own
+   size every word fits its share, so the columns keep their 1.25 : 1. */
 .led .sub { display: block; margin-top: 2px; font-size: 16px; line-height: 1.45; color: var(--i70); }
+.led .ro > span { text-wrap: balance; }   /* a role or an organization that wraps leaves no lone word on its last line */
+.led .ro .sub { text-wrap: wrap; }        /* a note under the role wraps as before */
 .tcap { margin: 0 0 10px; font: 400 25px/1.25 var(--serif); color: var(--ink); }
 .tcap.next { margin-top: 36px; }
 
@@ -192,12 +205,14 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .slot { display: grid; place-items: center; width: 100%; background: var(--slot); font: 13px/1.4 var(--mono); color: var(--i70); }
 
 /* blog list */
-.toc { list-style: none; margin: 0; padding: 0; max-width: 860px; border-bottom: 1px solid var(--i16); }
+.toc { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--i16); }
 .toc li { padding: 12px 0; border-top: 1px solid var(--i16); }
-.toc a { display: flex; align-items: baseline; gap: 14px; padding: 4px 0; text-decoration: none; font-size: 22px; color: var(--ink); }
+/* A title that wraps keeps its leader and date on its last line. */
+.toc a { display: flex; align-items: baseline; align-items: last baseline; gap: 14px; padding: 4px 0; text-decoration: none; font-size: 22px; color: var(--ink); }
+.toc .tt { line-height: 1.25; }
 .toc .ldr { flex: 1; min-width: 24px; border-bottom: 1px dotted var(--i52); }
 .toc .dt { font: 13px var(--mono); color: var(--i70); white-space: nowrap; }
-.toc i { color: var(--i70); }
+.toc i { display: block; max-width: 36em; color: var(--i70); text-wrap: balance; }   /* a summary set as a short deck, at most about 90 characters a line */
 .empty { margin: 16px 0 0; font: italic 400 clamp(20px, 2.1vw, 25px)/1.35 var(--serif); color: var(--i70); }
 
 
@@ -209,50 +224,90 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .fig figcaption { margin-top: 10px; font: 15px/1.5 var(--serif); color: var(--i70); }
 .fig figcaption .mono { margin-right: 6px; font-size: 12px; letter-spacing: .1em; }
 
-.article { display: flow-root; max-width: 30em; margin-top: clamp(28px, 3.5vw, 44px); }
+/* The text block: 28em, about 66 characters a line (a book's 60-70). */
+.article { display: flow-root; max-width: 28em; margin-top: clamp(28px, 3.5vw, 44px); }
 .article > :first-child:not(h2) { margin-top: 0; }
-.article p { margin: 0 0 1em; }
-.article h2 { display: flex; align-items: center; gap: 14px; margin: 1.5em 0 .6em; font: 400 clamp(24px, 2.4vw, 29px)/1.2 var(--serif); color: var(--ink); }
-.article h2::before { content: ''; flex: none; width: 16px; height: 13px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 57.7%, 0 100%); }
-.article h3 { margin: 1.4em 0 .5em; font: 400 21px/1.3 var(--serif); color: var(--ink); }
+.article p { margin: 0 0 .8em; }
+.article strong, .prose strong { font-weight: 600; }   /* Crimson Pro's own semibold cut, not a smeared 400 */
+/* Only the roman has a 600 cut. Bold in italic (an em, an h3, a quotation, a red-ink note) has none, so there the
+   browser may still draw the bold from the italic, as before, rather than drop it; upright bold always finds the cut. */
+:is(.article, .prose) :is(strong, b) { font-synthesis: weight; }
+/* A heading that wraps: its lines balanced, the fishtail level with the first line's capitals. */
+.article h2 { display: flex; align-items: baseline; gap: 14px; margin: 1.5em 0 .6em; font: 400 clamp(24px, 2.4vw, 29px)/1.2 var(--serif); color: var(--ink); text-wrap: balance; }
+.article h2::before { content: ''; flex: none; width: 16px; height: 13px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 57.7%, 0 100%); transform: translateY(-.1em); }
+/* The third level in italic, as the ledgers' captions under Experience on the home page (.tcap). */
+.article h3 { margin: 1.4em 0 .4em; font: italic 400 21px/1.3 var(--serif); color: var(--ink); text-wrap: balance; }
+.article h3 :is(em, i) { font-style: normal; }   /* emphasis inside an italic heading turns upright, as in italic text */
 .article ul, .article ol { margin: 0 0 1em; padding-left: 1.3em; }
 .article li { margin: .25em 0; }
 .article blockquote { margin: .4em 0 1.4em; padding: 0 0 0 24px; border-left: 1px solid var(--ink); font: italic 400 22px/1.45 var(--serif); color: var(--ink); }
 .article blockquote p { margin: 0 0 .4em; }
-.article blockquote footer, .article blockquote cite { display: block; margin-top: 8px; font: normal 13px var(--mono); letter-spacing: .06em; color: var(--i70); }
+.article blockquote footer, .article blockquote cite { display: block; margin-top: 8px; font: normal 13px var(--mono); color: var(--i70); }
 .article pre { margin: .4em 0 1.4em; padding: 18px 20px; border-top: 1px solid var(--i16); border-bottom: 1px solid var(--i16); font: 14px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: auto; }
 .article pre code { font: inherit; }
 .article pre, .article pre.astro-code { background: var(--slot) !important; color: var(--ink); }
+/* A code line too long for the measure wraps under itself, two characters in, so its continuation reads as one. */
+.article pre .line { display: inline-block; padding-left: 2ch; text-indent: -2ch; }
 .article :not(pre) > code { padding: .08em .3em; background: var(--slot); font: .82em var(--mono); color: var(--ink); }
 .article hr { margin: 2em 0; border: 0; border-top: 1px solid var(--i16); }
 .article .fig { margin: .4em 0 1.6em; }
-/* sidenotes: red-ink notes 朱批 in a column beside the text, or inline when the page is too narrow (see below) */
-.snr { font: 500 11px/0 var(--mono); color: var(--red); margin: 0 2px; }
-.sn { float: right; clear: right; width: 200px; margin: .2em -232px 1em 0; font: italic 400 16px/1.45 var(--serif); color: var(--red); }
-.sn sup { font: normal 500 11px/0 var(--mono); margin-right: 3px; }
-.end { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: clamp(28px, 3.5vw, 40px) 0 0; max-width: 30em; }
-.end .seal { width: 34px; height: 34px; }
-.end p { margin: 0; font: 13px/1.6 var(--mono); letter-spacing: .06em; color: var(--i70); }
-.pn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 48px; margin-top: clamp(36px, 4.5vw, 56px); border-top: 1px solid var(--ink); }
-.pn a { display: block; padding: 18px 0; text-decoration: none; }
-.pn a span { display: block; }
-.pn .lab { margin-bottom: 4px; }
-.pn .t { font-size: 20px; color: var(--ink); }
-.pn .next { text-align: right; }
+.article sup { line-height: 0; }
+/* Markdown tables, set as the ledgers: mono heads over an ink rule, hairlines between rows, figures in columns. */
+.article table { width: 100%; margin: .4em 0 1.4em; border-collapse: separate; border-spacing: 0; font-size: 17px; line-height: 22px; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+.article th { padding: 0 16px 6px 0; border-bottom: 1px solid var(--ink); font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--i70); vertical-align: bottom; }
+.article th:not([align]) { text-align: left; }
+.article td { padding: 5px 16px 5px 0; border-bottom: 1px solid var(--i16); vertical-align: baseline; }
+.article th:last-child, .article td:last-child { padding-right: 0; }
+/* Markdown footnotes: end matter under a hairline, smaller, numbered in the margin; the references in the text are
+   set as the red-ink notes' numbers. The "Footnotes" heading is for screen readers only (.sr-only). */
+.article a[data-footnote-ref] { margin: 0 2px; font: 500 11px/0 var(--mono); color: var(--red); text-decoration: none; }
+.article a[data-footnote-ref]:hover { text-decoration: underline; }
+.article .footnotes { margin-top: 2em; padding-top: 14px; border-top: 1px solid var(--i16); font: 16px/1.45 var(--serif); color: var(--i86); }
+.footnotes ol { list-style: none; margin: 0; padding: 0; counter-reset: fn; }
+.footnotes li { counter-increment: fn; display: grid; grid-template-columns: 2em minmax(0, 1fr); align-items: baseline; margin: 0 0 .5em; }
+.footnotes li::before { content: counter(fn); grid-column: 1; grid-row: 1; font: 12px var(--mono); color: var(--i70); }
+.footnotes li > * { grid-column: 2; }
+.footnotes li:target::before { color: var(--red); }
+.article .footnotes p { margin: 0 0 .4em; }
+.article .footnotes li > :last-child { margin-bottom: 0; }
+.footnotes [data-footnote-backref] { padding: 0 4px; font: 12px var(--mono); color: var(--i70); text-decoration: none; }   /* ↑, which Plex Mono has */
+.footnotes [data-footnote-backref]:hover { color: var(--red); }
+.footnotes li, [data-footnote-ref] { scroll-margin-top: clamp(16px, 3vw, 32px); }
 
-/* Margin notes take a column beside the text only when a post's body can hold the full 30em text column
-   plus the 232px note column (30em at 19px + 232px = 802px), so the text never narrows to make room.
-   There the note's number hangs outside its text, so wrapped lines align. Narrower, notes sit inline
-   under the sentence they belong to. */
+/* Red-ink notes 朱批 (Note.astro). Below the note column a note runs on inside its sentence, smaller and in red
+   italic, with no rule, so the paragraph stays whole and the note is always there to read, to hear, to find on the
+   page and to print. Browsers without container queries keep this. Its number is the one in the text. */
+.snr { font: 500 11px/0 var(--mono); color: var(--red); margin: 0 2px; }
+.sn { margin-left: .2em; font-size: .84em; font-style: italic; color: var(--red); }
+.sn > sup { display: none; }
+.sn sup { font: normal 500 11px/0 var(--mono); margin-right: 3px; }
+/* Beside the text, in a column of its own, when the post's body holds the 28em text plus the 232px column
+   (28em at 19px + 232px = 764px). From 756px the text gives up at most 8px to keep the column: a 1366px window
+   with a 15-17px scrollbar has a 760-763px body. There the note's number hangs outside its text, so wrapped lines align. */
 .bd.lead { container-type: inline-size; }
-@container (min-width: 802px) {
-  .article { max-width: min(30em, 100% - 232px); }
-  .sn { padding-left: 12px; text-indent: -12px; }
-  .sn sup { display: inline-block; width: 9px; margin-right: 3px; text-indent: 0; direction: rtl; unicode-bidi: isolate; }  /* rtl: a two-digit number grows left, into the gutter, not into the note */
+@container (min-width: 756px) {
+  .article { max-width: min(28em, 100% - 232px); }
+  .sn { display: block; float: right; clear: right; width: 200px; margin: .2em -232px 1em 0; padding-left: 12px; text-indent: -12px; font: italic 400 16px/1.45 var(--serif); }
+  .sn > sup { display: inline-block; width: 9px; margin-right: 3px; text-indent: 0; direction: rtl; unicode-bidi: isolate; }  /* rtl: a two-digit number grows left, into the gutter, not into the note */
 }
-@container (max-width: 801.98px) {
-  .sn { float: none; display: block; width: auto; margin: .6em 0 1em; padding-left: 14px; border-left: 1px solid var(--red); }
-}
+
+/* The end of a post: the seal, then a line set as the opening one (.lab). Its parts are joined by
+   a dot that belongs to the part after it; a part that starts a line has its dot clipped away. */
+.end { margin: clamp(28px, 3.5vw, 40px) 0 0; max-width: 28em; }
+.end .seal { display: block; width: 34px; height: 34px; }
+.end .lab { display: flex; flex-wrap: wrap; margin: 12px 0 0 -1.6em; clip-path: inset(0 0 0 1.6em); }
+.end .lab > span { padding-left: 1.6em; text-indent: -1.6em; }   /* a part that wraps carries on at the text's edge */
+.end .lab > span + span { white-space: nowrap; }
+.end .lab > span::before { content: '·'; display: inline-block; width: 1.6em; text-indent: 0; text-align: center; }
+.pn { margin-top: clamp(36px, 4.5vw, 56px); border-top: 1px solid var(--ink); }
+.pn-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 48px; border-bottom: 1px solid var(--i16); }
+.pn-pair a { display: block; padding: 18px 0; text-decoration: none; }
+.pn-pair a span { display: block; }
+.pn .lab { margin-bottom: 4px; }
+.pn .t { font-size: 20px; line-height: 1.3; color: var(--ink); }
+.pn .next { text-align: right; }
+.pn .aux { margin-top: 4px; }
+
 /* Margin contents (Contents.astro), from 1100px up, in the desk beyond the frame. Both columns hang inside <main>,
    so they ride on the paper from the opening double rule to the closing one.
    Left: the contents, flush against the frame, the entry being read in ink with the rails' fishtail beside it.
@@ -269,7 +324,10 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
     width: min(212px, calc(50vw - 50% - var(--gut) - 7px - var(--gap) - 14px));
   }
   .mg[hidden] { display: none; }
-  .mg-l { right: calc(100% + var(--gut) + 7px + var(--gap)); text-align: right; }
+  /* On a post the list comes first in <main> (so keyboards and screen readers reach it before the text), but it paints
+     last, as the thread does: painted first, its sticky box would make Chrome lift every later positioned box onto a
+     layer. */
+  .mg-l { right: calc(100% + var(--gut) + 7px + var(--gap)); text-align: right; z-index: 1; }
   .mg-r { left: calc(100% + var(--gut) + 7px + var(--gap)); }
   .mg-in { position: sticky; top: 30px; }
   /* A long list (a post with many headings, a short window) scrolls inside itself rather than run off the window, and
@@ -279,10 +337,12 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
     max-height: calc(100vh - 37px - var(--foot) - var(--cn-h, 0px)); overflow-y: auto;   /* 30px sticky top, 7px closing rule */
     overscroll-behavior: contain; scrollbar-width: none;
     padding-right: var(--fx); margin-right: calc(-1 * var(--fx));
+    /* and the focus ring inside it too, on the left and under the last link: the same padding, given back by the margin */
+    padding-left: 8px; margin-left: -8px; padding-bottom: 6px; margin-bottom: -6px; scroll-padding-block: 8px;
   }
   .mg-l .mg-in::-webkit-scrollbar { display: none; }
   .mg .lab { font-size: 11px; line-height: 16px; letter-spacing: .16em; }
-  .mg-l .lab { margin: 0 0 10px; }
+  .mg-l .lab { margin: 0 -.16em 10px 0; }   /* the tracking after the last letter hangs, so the word ends flush with the list */
   .mg-l ol { list-style: none; margin: 0; padding: 0; }
   .mg-l li a { position: relative; display: block; padding: 4px 0; font: 16px/1.3 var(--serif); color: var(--i70); text-decoration: none; text-wrap: balance; }
   .mg-l li.t a { font-style: italic; }   /* a post's own title, first in its list */
@@ -295,19 +355,26 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
   .mg-r .mg-in { padding-top: 34px; }
   .thr { position: relative; width: 1px; height: clamp(80px, min(max(150px, 24vh), 100vh - var(--foot) - var(--cn-h, 0px) - 105px), 236px); margin: 0 0 14px; background: color-mix(in srgb, var(--i52) 45%, transparent); }
   .thr[hidden], .mg-r .lab[hidden] { display: none; }
-  .thr b { position: absolute; left: -.5px; top: 0; width: 2px; height: calc(var(--p, 0) * 100%); background: var(--ink); }
+  .thr b { position: absolute; left: -.5px; top: 0; width: 2px; height: calc(var(--p, 0) * 100%); background: var(--ink); font-weight: 400; }   /* no text, but Safari would fetch the semibold for a bold box */
   .thr i { position: absolute; left: 0; width: 6px; height: 1px; background: var(--i52); }
   .thr i.on { background: var(--ink); }
   .mg-r .lab { margin: 0; }
   .mg-up { display: inline-block; margin-top: 6px; padding: 6px 0; font: 15px var(--serif); color: var(--i70); text-decoration-color: var(--i52); }
   .mg-up.off { visibility: hidden; }     /* until the reader has scrolled past the first screen */
 }
+/* The narrowest margins, where the column is 97-160px wide: the post's title (the page's own heading, a long line)
+   leaves the list, and the headings set a size smaller. */
+@media (min-width: 1100px) and (max-width: 1239.98px) {
+  .mg-l li.t { display: none; }
+  .mg-l li a { font-size: 14px; line-height: 1.25; }
+  .mg-l li a::after { top: 8px; }
+}
 @media (width >= 1100px) and (prefers-reduced-motion: no-preference) {
   .mg-l li a { transition: color .2s; }
   .mg-l li a::after { transition: opacity .2s; }
 }
 /* Below 1100px there is no desk: a post's contents fold into the page, under its summary. */
-.mg-fold { margin: clamp(20px, 2.6vw, 28px) 0 0; max-width: 30em; padding: 12px 0 4px; border-top: 1px solid var(--i16); border-bottom: 1px solid var(--i16); }
+.mg-fold { margin: clamp(20px, 2.6vw, 28px) 0 0; max-width: 28em; padding: 12px 0 4px; border-top: 1px solid var(--i16); border-bottom: 1px solid var(--i16); }
 .mg-fold .lab { margin: 0 0 4px; font-size: 11px; letter-spacing: .16em; }
 .mg-fold ol { list-style: none; margin: 0; padding: 0; counter-reset: c; }
 .mg-fold li { counter-increment: c; display: flex; gap: 12px; align-items: baseline; }
@@ -355,6 +422,55 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 @media (width >= 1100px) { .links { display: none; } }
 @media print { .cn { display: none; } }
 
+/* 笔 The brush (WenFang.astro), from 1100px up: the email in the right margin is carved along a brush's handle
+   (笔杆刻字), with the cord and the cap above the handle, the ferrule and the head below, and the hairline runs on from
+   its inked point. Folded onto two lines, the email hangs as a pair of brushes, one line on each.
+   Drawn as a woodblock vignette: 1px contours in 淡 (--wf-line), one pale tone (--wf-tone), flat ink (--wf-ink), the
+   fittings in the contours' grey. The handle is the email's own box, so the address stays plain text to read, select
+   and copy; the drawings are aria-hidden. The brush's two ends are in the flow, so the few lines in Base.astro
+   measure them as they are. The brush is sized in --u, a pixel at the address's own 11.5px that grows with it, so
+   with the browser's text-only zoom the handle widens with its letters; where even the folded pair would not fit
+   the window at the page's end, those lines take the class wf-bi away and the address is set plain.
+   Only where the page keeps its own colours and contrast, and in windows at least 600px tall (shorter, the brush
+   would barely fit, and without scripts its cap could rise past the window's top): elsewhere, and in browsers that
+   cannot say, the email is the plain address on its hairline. */
+:root {
+  --wf-line: var(--i52);
+  --wf-tone: color-mix(in srgb, var(--i52) 14%, transparent);
+  --wf-ink: var(--ink);
+}
+@supports (color: light-dark(#000, #fff)) {   /* at night the hair takes more tone, the ink a duller ivory */
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --wf-tone: color-mix(in srgb, var(--i52) 26%, transparent); --wf-ink: var(--i86); } }
+  :root[data-theme='dark'] { --wf-tone: color-mix(in srgb, var(--i52) 26%, transparent); --wf-ink: var(--i86); }
+}
+.wf { display: none; }
+@media (width >= 1100px) and (height >= 600px) and (forced-colors: none) and (not (prefers-contrast: more)) {
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    .wf .ln { fill: none; stroke: var(--wf-line); stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; }
+    .wf .tn { fill: var(--wf-tone); }
+    .wf .mo { fill: var(--wf-ink); }
+    .wf .fit { fill: var(--wf-line); }
+    .wf .cd { stroke-width: .9px; }    /* the cord */
+    .wf .hr { stroke-width: .5px; }    /* the one hair line */
+    .wf .nd { stroke-width: .8px; }    /* the bamboo node */
+    /* the handle (21px, its contours on whole pixels) centred on the reading thread's line; the line of text 2px off
+       its left contour, which centres the sideways letters' ink (they sit low in their line) */
+    .cn-r .cn-s.wf-bi { --u: calc(1em / 11.5); font-size: 11.5px; margin-left: calc(-10 * var(--u)); }   /* every child is at 11.5px too */
+    .wf-bi > .wf { display: block; flex: none; overflow: visible; width: calc(25 * var(--u)); margin-left: calc(-2 * var(--u)); }
+    .wf-bi > .wf-ding { height: calc(16 * var(--u)); }
+    .wf-bi > .wf-tou { position: relative; z-index: 1; height: calc(48 * var(--u)); margin-bottom: calc(-12 * var(--u)); }   /* its point is drawn over the hairline's first 12px */
+    .wf-bi:not(.two) .b2 { display: none; }
+    .cn-r .wf-bi .em, .cn-r .wf-bi.two .em-p, .cn-r .wf-bi.two .em-d {
+      width: calc(21 * var(--u)); padding: calc(3 * var(--u)) 0 calc(5 * var(--u)) calc(2 * var(--u));
+      border: solid var(--wf-line); border-width: 0 1px; background: var(--wf-tone); }
+    .cn-r .wf-bi .em { margin: 0; line-height: 17px; }
+    .cn-r .wf-bi.two .em { width: auto; padding: 0; border: 0; background: none; }
+    .cn-r .wf-bi.two .em-p { display: block; }
+    .cn-r .wf-bi.two .em-d { margin-block-start: calc(6 * var(--u)); }   /* vertical-rl: the second line's brush, 6px to the left of the first */
+    .cn-r .wf-bi .cn-rule { margin: 0 0 0 calc(10 * var(--u)); min-height: calc(24 * var(--u)); }   /* the point always keeps half of it */
+  }
+}
+
 @media (width < 680px) {
   .sec { flex-direction: column; gap: 12px; }
   .rail { writing-mode: horizontal-tb; flex-basis: auto; line-height: 28px; letter-spacing: .24em; font-size: 17px; }
@@ -383,7 +499,7 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
-.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.vh, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 main:focus { outline: none; }
 
 /* ------------------------------------------------------------------
@@ -406,7 +522,6 @@ main:focus { outline: none; }
 .links { gap: 0 24px; margin: 4px 0 0; font-size: 17px; }
 
 /* about: the text, with the portrait beside the heading */
-.prose > p { margin-bottom: .6em; }
 .portrait { width: calc(100% - 14px); margin: 7px; }
 .portrait img { outline-offset: 5px; }
 
@@ -424,8 +539,9 @@ main:focus { outline: none; }
 
 
 @media (width >= 680px) {
-  /* the header is a running head: no hairline of its own, right above the opening double rule */
-  .hd { border-bottom-color: transparent; }
+  /* the header is a running head: no hairline of its own, right above the opening double rule (none at all, not a
+     transparent one, which forced colours would draw); the padding keeps its 1px */
+  .hd { border-bottom: 0; padding-bottom: 11px; }
   .top { padding-top: clamp(12px, 1.6vw, 24px); }
   .led .d { white-space: nowrap; }
   /* Every ledger's date column is at least this spacer (9.5rem, wider than the longest date, "Mar 2019 – Jun 2021")
@@ -462,6 +578,15 @@ main:focus { outline: none; }
 }
 @media (width < 1100px) { :root { --mw: 0px; } }
 @media (prefers-contrast: more), (forced-colors: active) { body::before { content: none; } }
+/* Forced colours (Windows contrast themes) repaint backgrounds as the page's own background, which would erase the
+   marks drawn as filled shapes: the fishtails beside the headings and the current contents entry, and the thread.
+   Keep them, in the theme's text colour (the thread's rest in its grey), and underline the current entry as well. */
+@media (forced-colors: active) {
+  .mg-l li a::after, .article h2::before, .thr b, .thr i.on { forced-color-adjust: none; background: CanvasText; }
+  .thr, .thr i, .cn-rule { forced-color-adjust: none; background: GrayText; }   /* and the contacts' hairlines */
+  .cn-s:has(a:hover) .cn-rule { background: Highlight; }   /* a hovered contact's hairline, in the theme's colours */
+  .mg-l li a[aria-current] { text-decoration: underline; }
+}
 
 /* 卷终, the end of the volume: the opening's fishtail and label mirrored, in the rail column on the closing rule.
    The label rises by --secb into the last section's bottom paper, which holds most of it, so the page grows by the
@@ -476,34 +601,153 @@ main:focus { outline: none; }
   .fin .ft { order: -1; align-self: flex-end; margin: 0 10px 3px 0; }   /* 3px off the rule, as the opening one hangs */
 }
 
-/* The closed leaf 四周双边: from 1100px up the frame's side rules turn the corners one gutter under the closing rule,
-   so the leaf ends as a sheet printed with a border on all four sides, and the desk runs on beneath it.
-   Each rule meets its partner in a clean corner, thin with thin and thick with thick, at any zoom: every layer spans
-   the full width from the same origin, with a rule's left and right ends as colour stops, so a side rule and its
-   bottom partner land on the same device pixels; and each side rule stops where its bottom partner begins. */
+/* The leaf wound on its rod 卷轴: from 1100px up the leaf ends as a hanging scroll does, its paper wound round the
+   bottom rod 地杆, so the rod is never seen, only the roll of paper and the two knobs 轴头 at its ends.
+   The printed border closes one gutter under the closing rule (its thin rule: 四周), and the blank paper runs on
+   (--dt, the gap between the two rules at the sides) and turns round the rod.
+   The leaf's edges (the thick rules) run straight on, down the ends of the roll, and turn under it: the roll's
+   underside is the leaf's only bottom edge, so leaf and roll are one sheet, and the desk runs on beneath.
+   The turn has no line of its own. The paper is clear where it starts to turn, catches a little light, then shades
+   down to the underside; at night the tones invert with the ink, so the shade is light ink thickening to the edge.
+   The knobs come out of the roll's ends on its axis. Each has a collar that caps the roll's end and runs over the
+   edge rule, flush with its inner side, so the leaf's edge runs into it; each collar starts 2px under its knob, so
+   no seam opens between them at any zoom.
+   Every rule meets its partner in a clean corner at any zoom: every layer spans the full width from the same
+   origin, a rule's ends being colour stops, and each side rule stops where its bottom partner begins. The roll's
+   ends lie under the collars, so the roll needs no exact join.
+   All of it is in --foot, so the margin contents and contacts still end on the closing rule, and a short page still
+   fits its window. body::after is kept for the knobs.
+   A style is a short override of "the look": the colours below (by day, and by night as -dk), and if need be the
+   sizes and paints in the block marked "the look" further down. */
+:root {
+  /* The look, by day: plain rgb, as --frame, since they go in gradients. */
+  --kh: rgb(48 57 69); --kn: rgb(28 37 51); --kk: rgb(24 32 44);   /* a knob's light, body and shade: turned ink */
+  --rl: rgb(255 255 255 / .2); --rl0: rgb(255 255 255 / 0);   /* the light where the paper turns up, and its clear */
+  --rs: rgb(28 37 51 / .1); --rs0: rgb(28 37 51 / 0);         /* the shade where it turns under, and its clear */
+  /* by night (these take over below): bone knobs, and the roll's tones inverted with the ink */
+  --kh-dk: rgb(218 213 204); --kn-dk: rgb(214 209 199); --kk-dk: rgb(184 180 171);
+  --rl-dk: rgb(0 0 0 / .07); --rl0-dk: rgb(0 0 0 / 0);
+  --rs-dk: rgb(244 238 226 / .07); --rs0-dk: rgb(244 238 226 / 0);
+}
+@supports (color: light-dark(#000, #fff)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --kh: var(--kh-dk); --kn: var(--kn-dk); --kk: var(--kk-dk);
+      --rl: var(--rl-dk); --rl0: var(--rl0-dk); --rs: var(--rs-dk); --rs0: var(--rs0-dk);
+    }
+  }
+  :root[data-theme='dark'] {
+    --kh: var(--kh-dk); --kn: var(--kn-dk); --kk: var(--kk-dk);
+    --rl: var(--rl-dk); --rl0: var(--rl0-dk); --rs: var(--rs-dk); --rs0: var(--rs0-dk);
+  }
+}
 @media (width >= 1100px) {
-  :root { --dd: clamp(48px, 5.5vw, 104px); --foot: calc(var(--gut) + 7px + var(--dd)); }
-  @supports (width: round(down, 1.5px, 1px)) { :root { --dd: round(clamp(48px, 5.5vw, 104px), 1px); } }
+  :root {
+    --dt: 4px;    /* the blank paper between the printed border and the roll */
+    --rd: 14px;   /* the roll's diameter, its 2px underside included */
+    --kd: 20px;   /* a knob's diameter */
+    --kl: min(26px, var(--side) - 8px);   /* a knob's length past the leaf's edge, collar included */
+    --kc: 3px;    /* the collar's length past the leaf's edge (it runs on over the 2px edge rule) */
+    --ks: 2px;    /* how far a knob stands proud of its collar */
+    /* under the closing rule: the gutter, the thin rule, the blank paper, the roll, then the desk (--dd) */
+    --dd: clamp(36px, 4vw, 80px);
+    --foot: calc(var(--gut) + 1px + var(--dt) + var(--rd) + var(--dd));
+    /* the look: the roll above its underside, top to bottom; the knobs' paint and their turned ends */
+    --roll: linear-gradient(var(--rl0), var(--rl) 4px, var(--rl0) 7.5px, var(--rs0) 7.5px, var(--rs));
+    --knob: linear-gradient(var(--kh) 15%, var(--kn) 55%, var(--kk));   /* turned, lit from above */
+    --kr: 6px;
+  }
+  @supports (width: round(down, 1.5px, 1px)) { :root { --dd: round(clamp(36px, 4vw, 80px), 1px); } }
   body::before {
     --l: var(--mw); --r: calc(100% - var(--mw));   /* the frame's inner edges */
+    --t: calc(var(--dd) + var(--rd));              /* the roll's top, up from the bottom */
     background-image:
       linear-gradient(to right, transparent calc(var(--l) - 1px), var(--frame) calc(var(--l) - 1px) var(--l),
         transparent var(--l) var(--r), var(--frame) var(--r) calc(var(--r) + 1px), transparent calc(var(--r) + 1px)),   /* side thin rules */
       linear-gradient(to right, transparent calc(var(--l) - 7px), var(--frame) calc(var(--l) - 7px) calc(var(--l) - 5px),
-        transparent calc(var(--l) - 5px) calc(var(--r) + 5px), var(--frame) calc(var(--r) + 5px) calc(var(--r) + 7px), transparent calc(var(--r) + 7px)),   /* side thick rules */
+        transparent calc(var(--l) - 5px) calc(var(--r) + 5px), var(--frame) calc(var(--r) + 5px) calc(var(--r) + 7px), transparent calc(var(--r) + 7px)),   /* the leaf's edges, down the roll's ends */
       linear-gradient(to right, var(--desk) calc(var(--l) - 7px), transparent calc(var(--l) - 7px) calc(var(--r) + 7px), var(--desk) calc(var(--r) + 7px)),   /* the desk beside the leaf */
       linear-gradient(to right, transparent calc(var(--l) - 1px), var(--frame) calc(var(--l) - 1px) calc(var(--r) + 1px), transparent calc(var(--r) + 1px)),   /* bottom thin rule */
-      linear-gradient(to right, transparent calc(var(--l) - 7px), var(--frame) calc(var(--l) - 7px) calc(var(--r) + 7px), transparent calc(var(--r) + 7px)),   /* bottom thick rule */
-      linear-gradient(var(--desk), var(--desk)),   /* the desk under the leaf */
+      linear-gradient(to right, transparent calc(var(--l) - 7px), var(--frame) calc(var(--l) - 7px) calc(var(--r) + 7px), transparent calc(var(--r) + 7px)),   /* the edge turned under the roll */
+      var(--roll),   /* the paper turning round the rod; its ends lie under the collars */
+      linear-gradient(var(--desk), var(--desk)),   /* the desk under the roll */
       var(--grain);
     background-size:
-      100% calc(100% - var(--dd) - 7px), 100% calc(100% - var(--dd) - 2px), 100% calc(100% - var(--dd)),
-      100% 1px, 100% 2px, 100% var(--dd), 240px 240px;
-    background-position: 0 0, 0 0, 0 0, left bottom calc(var(--dd) + 6px), left bottom var(--dd), left bottom, 0 0;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+      100% calc(100% - var(--t) - var(--dt) - 1px), 100% calc(100% - var(--dd) - 2px), 100% calc(100% - var(--dd)),
+      100% 1px, 100% 2px, calc(100% - 2 * var(--mw) + 14px) calc(var(--rd) - 2px), 100% var(--dd), 240px 240px;
+    background-position: 0 0, 0 0, 0 0, left bottom calc(var(--t) + var(--dt)), left bottom var(--dd), center bottom calc(var(--dd) + 2px), left bottom, 0 0;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
     box-shadow: 0 1px var(--desk);   /* the desk runs on into the part-pixel row past the body's end; a shadow adds no scroll */
   }
+  /* The knobs: one box from knob end to knob end, on the roll's axis, so its border-radius rounds only their outer
+     ends. In the box a knob's length is --kw; each collar starts at --cx, 2px under its knob, runs --cw, over the
+     edge rule to its inner side, and is --ch high. No filter: even an empty drop shadow hardens the rounded ends. */
+  body::after {
+    --kw: calc(var(--kl) - var(--kc));
+    --cx: calc(var(--kw) - 2px); --cw: calc(var(--kc) + 4px); --ch: calc(var(--kd) - 2 * var(--ks));
+    content: ''; position: absolute; z-index: -1; pointer-events: none;
+    left: calc(var(--mw) - 7px - var(--kl)); right: calc(var(--mw) - 7px - var(--kl));   /* the leaf's edges, less a knob */
+    bottom: calc(var(--dd) - (var(--kd) - var(--rd)) / 2); height: var(--kd);
+    border-radius: var(--kr);
+    background:
+      var(--knob) left / var(--kw) 100% no-repeat,   /* the knobs */
+      var(--knob) right / var(--kw) 100% no-repeat,
+      var(--knob) left var(--cx) center / var(--cw) var(--ch) no-repeat,   /* the collars */
+      var(--knob) right var(--cx) center / var(--cw) var(--ch) no-repeat;
+  }
 }
-/* Print: the sheet has its own margin, so no paper or desk under the closing rule (after the block above, which
-   would otherwise win on wide paper). */
-@media print { :root { --foot: 0px; --dd: 0px; } }
+/* Plain paper when contrast matters most (the frame is gone there too), and none on paper: the sheet has its own
+   margin, so no paper or desk under the closing rule (after the block above, which would otherwise win on wide paper). */
+@media (prefers-contrast: more), (forced-colors: active) { body::after { content: none; } }
+@media print { :root { --foot: 0px; --dd: 0px; --rd: 2px; } body::after { content: none; } }   /* --rd 2px: no roll, and the border closes on the closing rule, on paper wide enough for the desk */
+
+/* The printed sheet 印本. The home page (where /resume lands) prints as a one-page résumé on Letter or A4 at the
+   browsers' own margins; a post runs on from its first page. */
+@media print {
+  /* Ink on paper, whichever theme the reader chose: light-dark() and the dark grain, frame and desk all fall back to
+     the light ones (two selectors as specific as the dark rules above, and later). */
+  :root:not([data-theme]), :root[data-theme] {
+    color-scheme: light; background-color: #f4eee2;
+    --grain: url(/tex/silan-light.webp); --frame: rgb(28 37 51 / .15); --desk: rgb(28 37 51 / .035);
+    --side: 0px;    /* the sheet has its own margins, as at the foot */
+    --secb: 14px;
+  }
+  /* Nothing to press on paper: the menu and the theme switch go, and the running head keeps the disc and the name. */
+  .skip, .tgl, .hd .nav { display: none; }
+  .hd { padding: 0 0 4px; }
+  .brand { min-height: 0; }
+  .brand .disc { width: 28px; height: 28px; }
+  /* The rail stands only as tall as its label. Stretched to its section it was one box that cannot break, so a long
+     section (a post) jumped whole to page 2 and left page 1 empty. */
+  .rail { align-self: flex-start; }
+  /* A heading or caption stays with what follows it; a ledger (at most a few rows) and a figure stay whole. */
+  .h2, .article h2, .tcap { break-after: avoid; }
+  .led, .led tr, .fig { break-inside: avoid; }
+  /* A post's heading fishtail is ink drawn as a background, which browsers leave off paper by default. */
+  .article h2::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* The title page names each link's address (index.astro, from site.ts), even on paper wide enough for the margins.
+     The email stays the plain-text pattern. */
+  .links { display: flex; gap: 0 24px; margin-top: 6px; font-size: 14px; line-height: 1.5; }
+  .links .em { flex-basis: 100%; }
+  .links .em, .links a { padding: 2px 0; }
+  .links a[data-addr]::after { content: attr(data-addr); display: inline-block; margin-left: .5em; font: .82em var(--mono); letter-spacing: -.02em; color: var(--i70); }
+  /* The résumé at a reading size for paper: narrower rails, a smaller portrait, the ledgers at 14px. */
+  .bd { padding-top: 10px; }
+  .bd.tp { padding-top: 12px; }
+  .tp .name { font-size: 38px; }
+  .one { font-size: 17px; }
+  .h2 { font-size: 22px; margin-bottom: 8px; }
+  .prose { font-size: 15px; }
+  #about .bd { grid-template-columns: minmax(0, 1fr) 96px; }
+  #about .aside { margin-top: 4px; }
+  .tcap { font-size: 16px; }
+  .tcap.next { margin: 10px 0 4px; }
+  .led { font-size: 14px; line-height: 18px; }
+  .led th { font-size: 10px; }
+  .led td { padding-top: 2px; padding-bottom: 2px; }
+  .led .d { font-size: 11px; line-height: 18px; }
+  @media (width >= 680px) {
+    .sec { gap: 20px; }
+    .rail, .fin { width: 28px; flex-basis: 28px; font-size: 15px; line-height: 28px; }
+  }
+}

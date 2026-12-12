@@ -92,9 +92,10 @@ def main():
     print(f'{len(chars)} Chinese characters: {chars}')
 
     if a.serif_roman:
-        # Text cut for running text; a lighter display cut for the name and large heads.
+        # Text cut for running text; a lighter display cut for the name and large heads; a semibold for bold in posts.
         write('crimson-pro-text-400.woff2', cut(a.serif_roman, LATIN, {'wght': 400}))
         write('crimson-pro-display-300.woff2', cut(a.serif_roman, LATIN, {'wght': 300}))
+        write('crimson-pro-text-600.woff2', cut(a.serif_roman, LATIN, {'wght': 600}))
     if a.serif_italic:
         write('crimson-pro-text-400-italic.woff2', cut(a.serif_italic, LATIN, {'wght': 400}))
     for weight, src in (('400', a.plex_400), ('500', a.plex_500)):

@@ -8,7 +8,9 @@ import Seal from '../../components/Seal.astro';
 import Note from '../../components/Note.astro';
 import Figure from '../../components/Figure.astro';
 import Contents from '../../components/Contents.astro';
-import { posts as getPosts, longDate, readingTime } from '../../lib/content';
+import { posts as getPosts, longDate, readingTime, isoDate } from '../../lib/content';
+import { ld } from '../../lib/ld';
+import { site } from '../../data/site';
 
 export async function getStaticPaths() {
   const all = await getPosts(); // newest first
@@ -17,13 +19,26 @@ export async function getStaticPaths() {
 const { entry, newer, older } = Astro.props;
 const { title, description, date, updated, tags } = entry.data;
 const { Content, headings } = await render(entry);
-const sections = headings.filter((h) => h.depth === 2);
+// The ## headings, less the screen-reader heading Markdown gives its footnotes.
+const sections = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label');
 const words = (entry.body ?? '').split(/\s+/).filter(Boolean).length;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 // The post's own link preview card, once `npm run cards` has drawn it; until then the site's card.
-const card = existsSync(join(process.cwd(), 'public', 'og', `${entry.id}.png`)) ? `/og/${entry.id}.png` : undefined;
+const card = existsSync(join(process.cwd(), 'public', 'og', `${entry.id}.jpg`)) ? `/og/${entry.id}.jpg` : undefined;
+// For search engines: the post as a BlogPosting by the person on the home page (see src/lib/ld.ts).
+const { author, blog } = ld(Astro.site!);
+const url = new URL(`/blog/${entry.id}/`, Astro.site).href;
+const posting = {
+  '@type': 'BlogPosting', '@id': `${url}#post`, url, mainEntityOfPage: url, headline: title, description, inLanguage: 'en',
+  datePublished: isoDate(date), ...(updated && { dateModified: isoDate(updated) }),
+  image: new URL(card ?? '/og.jpg', Astro.site).href, author, isPartOf: blog,
+  ...(tags.length > 0 && { keywords: tags.join(', ') }), wordCount: words,
+};
+const contents = [{ href: '#top', label: title, title: true }, ...sections.map((h) => ({ href: `#${h.slug}`, label: h.text }))];
 ---
-<Base title={title} description={description} type="article" current="Blog" image={card} imageAlt={card ? title : undefined}>
+<Base title={title} description={description} type="article" current="Blog" image={card} imageAlt={card ? `Title card: ${title}, by ${site.name}` : undefined}
+  article={{ published: date, modified: updated, tags }} ld={posting}>
+  <Contents side="l" items={contents} back={{ href: '/blog/', label: 'All posts' }} />
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
     <Section as="article" zh="札记" first labelledby="etitle" bodyClass="lead">
@@ -38,19 +53,25 @@ const card = existsSync(join(process.cwd(), 'public', 'og', `${entry.id}.png`)) 
           </nav>
         )}
         <div class="article"><Content components={{ Note, Figure }} /></div>
+        {/* The end: the seal, then a line set as the opening one. The date is there already, so it comes back only as "Updated". */}
         <div class="end">
           <Seal />
-          <p>{tags.length > 0 && <>Filed under {tags.join(', ')} · </>}{updated ? <>Updated <time datetime={iso(updated)}>{longDate(updated)}</time></> : <time datetime={iso(date)}>{longDate(date)}</time>}</p>
+          {(tags.length > 0 || updated) && (
+            <p class="lab">{tags.length > 0 && <span>Filed under {tags.join(', ')}</span>}{updated && <span>Updated <time datetime={iso(updated)}>{longDate(updated)}</time></span>}</p>
+          )}
         </div>
-        {(older || newer) && (
-          <nav class="pn" aria-label="More posts">
-            {older ? <a href={`/blog/${older.id}/`}><span class="lab">Previous</span><span class="t">{older.data.title}</span></a> : <span></span>}
-            {newer ? <a class="next" href={`/blog/${newer.id}/`}><span class="lab">Next</span><span class="t">{newer.data.title}</span></a> : <span></span>}
-          </nav>
-        )}
+        {/* Always a way on, even from the only post. */}
+        <nav class="pn" aria-label="More posts">
+          {(older || newer) && (
+            <div class="pn-pair">
+              {older ? <a href={`/blog/${older.id}/`}><span class="lab">Previous</span><span class="t">{older.data.title}</span></a> : <span></span>}
+              {newer ? <a class="next" href={`/blog/${newer.id}/`}><span class="lab">Next</span><span class="t">{newer.data.title}</span></a> : <span></span>}
+            </div>
+          )}
+          <p class="aux"><a href="/blog/">All posts</a><a href="/rss.xml">RSS</a></p>
+        </nav>
       </div>
     </Section>
   </div>
-  <Contents items={[{ href: '#top', label: title, title: true }, ...sections.map((h) => ({ href: `#${h.slug}`, label: h.text }))]}
-    words={words} back={{ href: '/blog/', label: 'All posts' }} />
+  <Contents side="r" items={contents} words={words} />
 </Base>

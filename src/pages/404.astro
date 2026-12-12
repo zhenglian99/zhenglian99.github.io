@@ -1,14 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
+import { posts } from '../lib/content';
+// queye, the missing leaf: the blog is offered only once it has a post
+const hasPosts = (await posts()).length > 0;
 ---
 <Base title="Page not found" description="This page does not exist." noindex>
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
-    <Section zh="卷首" first label="Page not found" bodyClass="tp">
+    <Section zh="缺页" first label="Page not found" bodyClass="tp">
       <p class="lab meta">404</p>
       <h1 class="ttl">This page is not in the book.</h1>
-      <p class="deck">It may have moved when the site was rebuilt. <a href="/">Start from the title page</a>.</p>
+      <p class="deck">The address may be mistyped, or the page has gone. Try <a href="/#about">About</a>{hasPosts ? <>, <a href="/#experience">Experience</a> or <a href="/blog/">the blog</a></> : <> or <a href="/#experience">Experience</a></>}, or <a href="/">start from the title page</a>.</p>
     </Section>
   </div>
 </Base>

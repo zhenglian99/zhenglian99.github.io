@@ -1,11 +1,12 @@
 # zhenglian99.github.io
 
-Zheng Lian's personal site. It is a static [Astro](https://astro.build) site with no client-side JavaScript beyond a few lines for the theme switch, and GitHub Pages serves it.
+Zheng Lian's personal site. It is a static [Astro](https://astro.build) site, and GitHub Pages serves it. Its only JavaScript is two small inline scripts in `src/layouts/Base.astro`: one applies the chosen theme before the page paints, and the other runs the theme switch and, on wide screens, the margin contents, reading thread and contacts. The page reads the same without them.
 
 The design is 书斋, "Scholar's study": a Western fine-press page with the proportions of a thread-bound Chinese book.
-- **Margins and section marks:** a tall top margin, a double frame rule, and ink fishtail marks with vertical Song labels on each section.
-- **The ending:** the page closes as it opened: 卷终 ("end of the volume") and an upturned fishtail stand on the closing double rule. On wide screens the frame's side rules then turn the corners, so the page ends as a leaf bordered on all four sides, lying on the desk.
-- **Color:** a five-tone ink scale taken from the favicon, with cinnabar kept for seals, margin notes and links.
+- **Margins and section marks:** a tall top margin, a double frame rule, and ink fishtail marks with vertical labels on each section, in a brush regular script (Xuandong Kaishu).
+- **The ending:** the page closes as it opened: 卷终 ("end of the volume") and an upturned fishtail stand on the closing double rule. On wide screens the printed border then closes, and the leaf ends as a hanging scroll does: its paper winds round the bottom rod, so only the roll and the two ink knobs show, lying on the desk.
+- **The brush:** on wide screens the email in the right margin is carved along the handle of a hanging brush, the hairline running on from its point. It is still plain text.
+- **Color:** a five-tone ink scale taken from the favicon, with cinnabar kept for seals, margin notes and the links you point at (links are ink, underlined in grey).
 
 ## Run it
 
@@ -23,7 +24,7 @@ npm run check     # types and content schemas
 
 | What | File |
 |---|---|
-| Name, tagline, role, links | `src/data/site.ts` |
+| Name, tagline, role, links, the search description | `src/data/site.ts` |
 | Contacts (in the side margins from 1100px, on the title page below that) | `src/components/MarginContacts.astro`, links from `site.ts` |
 | About text | `src/data/about.md` |
 | Experience ledgers | `src/data/experience.yaml` |
@@ -32,17 +33,21 @@ npm run check     # types and content schemas
 | Colors, type, layout | `src/styles/global.css` |
 | Paper texture (grain tiles; the double frame and the shaded margins are CSS) | `public/tex/` |
 | Portrait | `src/assets/portrait.jpg` |
-| Link preview cards (drawn by `scripts/og_cards.py`) | `public/og.png`, `public/og/` |
+| Link preview cards (drawn by `scripts/og_cards.py`) | `public/og.jpg`, `public/og/` |
+| What search engines read (structured data) | `src/lib/ld.ts`, the home page and `src/pages/blog/[slug].astro` |
 
 **Blog**
-- **Pages:** every post gets its own page at `/blog/<file-name>/`. `/blog/` lists them all, newest first, and the home page shows the latest three. There is also an RSS feed at `/rss.xml`.
+- **Pages:** every post gets its own page at `/blog/<file-name>/`. `/blog/` lists them all, newest first, and the home page shows the latest three. There is also an RSS feed at `/rss.xml`, with each post in full.
 - **Drafts:** a post with `draft: true` shows in `npm run dev` only. The `example-*` files are worked examples; copy one to start, then delete them.
 - **Before the first post:** the home page leaves out its Blog section, and `/blog/` says that posts will appear there.
-- **Contents:** on windows 1100px and wider, the left margin lists the page's sections (on a post, its title and `##` headings) and marks the one being read; the right margin shows reading progress, the minutes left and Back to top. A post needs two or more `##` headings for the list; below 1100px the list sits under the post's summary instead.
-- **Preview cards:** when you publish a post, run `npm run build && npm run cards`, commit the new `public/og/<file-name>.png`, and the post's links show its own card. Until then they show the site's card.
+- **The end of a post:** the seal, the tags (and "Updated …" if the post has an `updated` date), then links to the previous and next posts, All posts and RSS.
+- **Contents:** on windows 1100px and wider, the left margin lists the page's sections (on a post, its title and `##` headings; below 1240px, where that margin is narrow, the headings only) and marks the one being read; the right margin shows reading progress, the minutes left and Back to top. On a post, keyboards and screen readers reach the list before the text (on the home page it repeats the header's links, so it comes after). A post needs two or more `##` headings for the list; below 1100px the list sits under the post's summary instead.
+- **Preview cards:** when you publish a post, run `npm run build && npm run cards`, commit the new `public/og/<file-name>.jpg`, and the post's links show its own card. Until then they show the site's card, and the build warns.
+
+**In any post**, Markdown footnotes (`[^1]`) are set at the foot of the post, under a hairline; `**bold**` uses Crimson Pro's own semibold (there is no semibold italic, so bold inside italic is drawn by the browser); tables are set as the ledgers.
 
 **In MDX**, two components are available without importing them:
-- `<Note n={1}>…</Note>` puts a red-ink margin note beside the sentence it follows.
+- `<Note n={1}>…</Note>` puts a red-ink margin note beside the sentence it follows, in windows about 1366px and wider. Narrower, the note runs on inside that sentence, smaller and in red italic.
 - `<Figure src={shot} alt="…" caption="…" n={2} />` sets a framed, numbered figure. Import the picture at the top of the MDX file (`import shot from '../../assets/…/shot.png'`) and number figures with `n`.
 
 ## Still to write
@@ -55,27 +60,36 @@ The site went live without these, so add them when you have the words:
 
 ## Link preview cards
 
-LinkedIn, Slack, iMessage and others show a card for a shared link: `public/og.png` for every page, and `public/og/<post>.png` for a post that has one. `scripts/og_cards.py` draws them from the built pages (name, tagline, the `role` in `site.ts`, the portrait, and each post's title and date), so run it again after changing any of those:
+LinkedIn, Slack, iMessage and others show a card for a shared link: `public/og.jpg` for every page, and `public/og/<post>.jpg` for a post that has one. `scripts/og_cards.py` draws them from the built pages (name, tagline, the `role` in `site.ts`, the portrait, and each post's title, date and summary), so run it again after changing any of those:
 
 ```bash
 npm run build && npm run cards   # then build again and commit public/og*
 ```
 
-It needs Playwright for Python (`pip install playwright && python3 -m playwright install chromium`). Sites cache cards, so after changing one, refresh it with LinkedIn's Post Inspector.
+It needs Playwright for Python (`pip install playwright && python3 -m playwright install chromium`). Sites cache cards, so after changing one, refresh it with LinkedIn's Post Inspector. `public/og.png` is the old card, from before the cards were JPEG; nothing links to it now, but it stays so previews shared before the switch keep their picture.
+
+## Search engines
+
+A search for the name should find this site and know it is the same person as the GitHub and LinkedIn profiles:
+- **Description:** `description` in `site.ts` is the snippet under the site's name in search results, and the text of a shared link. Keep it one sentence of about 150 characters, with facts the page shows. `/blog/` and the RSS feed use `blog.description`.
+- **Structured data:** the home page tells search engines, in schema.org JSON-LD, about the site and the person: name, portrait, job and employer (the current industry row in `experience.yaml`), school (`education.yaml`), and the GitHub and LinkedIn profiles. Each post says it is a BlogPosting by that person, with its dates and tags. None of it has the email address.
+- **Profiles:** the GitHub and LinkedIn links carry `rel="me"`. Put this site's address in the website field of both profiles, so the link runs both ways.
+- **Sitemap:** `/sitemap-index.xml` lists the pages search engines may index, and dates each post by `updated`, or else `date`. `/blog/` joins it with the first published post.
 
 ## Checks
 
-`npm run build` runs two checks after Astro:
+`npm run build` runs three checks after Astro:
 
-- **`scripts/check-placeholders.mjs`** lists copy still in [square brackets]. Locally it only warns. In GitHub Actions it stops the deploy, so placeholders never go live. Set `ALLOW_PLACEHOLDERS=1` to override.
+- **`scripts/check-placeholders.mjs`** lists copy still in [square brackets], structured data included. Locally it only warns. In GitHub Actions it stops the deploy, so placeholders never go live. Set `ALLOW_PLACEHOLDERS=1` to override.
 - **`scripts/check-glyphs.mjs`** fails if a page uses a Chinese character that is missing from the subset font.
+- **`scripts/check-links.mjs`** fails on a link, picture, `#fragment` or preview card that leads nowhere; on a sitemap that lists a page marked noindex, or leaves out one search engines may index; on structured data that is not valid JSON; and on the email address written out anywhere. It warns when a published post has no card of its own.
 
 ## Fonts
 
 All fonts are self-hosted from `src/assets/fonts/`, under the SIL Open Font License (licence texts alongside):
 
-- **Crimson Pro:** a 300 display cut for the name and large headings, and 400 roman and italic for text.
-- **Xuandong Kaishu (玄冬楷书):** a brush regular script for the Chinese section labels and the closing 卷终, cut to the characters the site uses (about 6 KB).
+- **Crimson Pro:** a 300 display cut for the name and large headings, 400 roman and italic for text, and a 600 roman for bold in posts (only a page with bold text fetches it).
+- **Xuandong Kaishu (玄冬楷书):** a brush regular script for the Chinese section labels and the closing 卷终, cut to the characters the site uses (about 7 KB).
 - **IBM Plex Mono:** weights 400 and 500, copied unmodified from Google Fonts because its licence reserves the name "Plex".
 
 After you add a new Chinese character, re-cut the subset (requires `pip install "fonttools[woff]"` and the Xuandong Kaishu release file):
@@ -89,6 +103,7 @@ python3 scripts/subset_fonts.py --zh XuandongKaishu.ttf
 The address never appears in the page, so address harvesters can't pick it up:
 - **What visitors see:** "[first_name][last_initial] at cs.stanford.edu", as plain text (not a link). Screen readers hear "first name and last initial at cs.stanford.edu".
 - **Where it lives:** `src/data/site.ts` holds that pattern and the domain only; the real address is no longer kept in the source. `src/components/Email.astro` sets it.
+- **Metadata too:** the structured data, the feed and the sitemap leave it out as well; `scripts/check-links.mjs` stops the build if an address at that domain is ever written out.
 
 ## Deploy
 

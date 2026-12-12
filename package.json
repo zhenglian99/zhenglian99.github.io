@@ -8,18 +8,20 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-glyphs.mjs && node scripts/check-placeholders.mjs",
+    "build": "astro build && node scripts/check-glyphs.mjs && node scripts/check-placeholders.mjs && node scripts/check-links.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "fonts": "python3 scripts/subset_fonts.py",
     "cards": "python3 scripts/og_cards.py"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.0",
     "@astrojs/mdx": "8.2.0",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.8",
     "astro": "7.5.1",
-    "shiki": "4.6.1"
+    "shiki": "4.6.1",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

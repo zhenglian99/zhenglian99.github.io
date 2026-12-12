@@ -1,34 +1,45 @@
 ---
-// The side margins, from 1100px up (see "margin contents" in global.css). Put it last on a page, so it sits
-// directly in <main>: its columns then run from the opening double rule to the closing one.
-//   Left: the page's contents (a post: its title, then its ## headings), the one being read marked with the
-//   fishtail. Shown when there are at least three entries, so a post needs two or more headings.
-//   Right: a reading thread, the frame's thin rule inked by its thick one as you read, with a tick for each
-//   entry; on a post, the minutes left; and "Back to top".
+// The side margins, from 1100px up (see "margin contents" in global.css). Set directly in <main>, so their columns
+// run from the opening double rule to the closing one:
+//   Left: the page's contents (a post: its title, then its ## headings), the one being read marked with the fishtail.
+//   Shown when there are at least three entries, so a post needs two or more headings.
+//   Right: a reading thread, the frame's thin rule inked by its thick one as you read, with a tick for each entry;
+//   on a post, the minutes left; and "Back to top".
+// Where the list only repeats the header's links (the home page), set both columns at once, last on the page.
+// Where the list is the page's own (a post), set it twice with the same items: side="l" first in <main>, so a
+// keyboard or a screen reader reaches it straight after "Skip to content", and side="r" last, after the text.
 // A few lines in Base.astro keep the marks current. Without JavaScript the list still works as plain links.
+// A long list scrolls inside its box (global.css). Firefox makes such a box a Tab stop of its own, unnamed and ahead of
+// the links; tabindex="-1" leaves the links as the only stops, and Base.astro scrolls each one into view as it is reached.
 interface Item { href: string; label: string; title?: boolean }
 interface Props {
+  /** One column only: the list ('l') or the thread ('r'). Both when left out. */
+  side?: 'l' | 'r';
   items: Item[];
   /** A post's word count, for the minutes left. */
   words?: number;
   /** A link under the list, e.g. back to all posts. */
   back?: { href: string; label: string };
 }
-const { items, words, back } = Astro.props;
+const { side, items, words, back } = Astro.props;
 ---
-<nav class="mg mg-l" aria-label="Contents" hidden={items.length < 3}>
-  <div class="mg-in">
-    <p class="lab">Contents</p>
-    <ol>
-      {items.map((it) => <li class:list={{ t: it.title }}><a href={it.href}>{it.label}</a></li>)}
-    </ol>
-    {back && <a class="mg-back" href={back.href}>{back.label}</a>}
+{side !== 'r' && (
+  <nav class="mg mg-l" aria-label="Contents" hidden={items.length < 3}>
+    <div class="mg-in" tabindex="-1">
+      <p class="lab">Contents</p>
+      <ol>
+        {items.map((it) => <li class:list={{ t: it.title }}><a href={it.href}>{it.label}</a></li>)}
+      </ol>
+      {back && <a class="mg-back" href={back.href}>{back.label}</a>}
+    </div>
+  </nav>
+)}
+{side !== 'l' && (
+  <div class="mg mg-r" data-words={words}>
+    <div class="mg-in">
+      <div class="thr" aria-hidden="true" hidden><b></b>{items.map(() => <i></i>)}</div>
+      <p class="lab" hidden></p>
+      <a class="mg-up" href="#top">Back to top</a>
+    </div>
   </div>
-</nav>
-<div class="mg mg-r" data-words={words}>
-  <div class="mg-in">
-    <div class="thr" aria-hidden="true" hidden><b></b>{items.map(() => <i></i>)}</div>
-    <p class="lab" hidden></p>
-    <a class="mg-up" href="#top">Back to top</a>
-  </div>
-</div>
+)}

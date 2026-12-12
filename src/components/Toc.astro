@@ -8,7 +8,7 @@ const { entries } = Astro.props;
 <ol class="toc" role="list">
   {entries.map((e) => (
     <li>
-      <a href={`/blog/${e.id}/`}>{e.data.title}<span class="ldr" aria-hidden="true"></span><span class="dt"><time datetime={e.data.date.toISOString().slice(0, 10)}>{monthYear(e.data.date)}</time></span></a>
+      <a href={`/blog/${e.id}/`}><span class="tt">{e.data.title}</span><span class="ldr" aria-hidden="true"></span><span class="dt"><time datetime={e.data.date.toISOString().slice(0, 10)}>{monthYear(e.data.date)}</time></span></a>
       <i>{e.data.description}</i>
     </li>
   ))}

@@ -1,0 +1,20 @@
+---
+// Wenfang: the brush (bi) the margin email hangs from (MarginContacts.astro), from 1100px up (see "the brush" in
+// global.css). Cut as a woodblock vignette: 1px contours (.ln), one pale tone (.tn), flat ink (.mo), the fittings in
+// the contours' grey (.fit).
+//   ding: the brush's top end, above the email: the cord loop, the cap, and one bamboo node (zhujie) on the cane.
+//   tou:  the brush's foot, below the email: the ferrule, then the head, dry hair swelling past the handle and the
+//         inked point, from which the hairline runs on. The email between them is the inscription carved on the
+//         handle (bigan kezi): plain text, its own box drawn as the cane.
+// Each end holds a second brush (.b2), one handle (21px) and 6px to the right, shown when the email folds onto two
+// lines. Decorative only, so hidden from screen readers. The paths were drawn by a script; keep the numbers as they
+// are. Comments here stay in pinyin: the font subset scans .astro files.
+interface Props { thing: 'ding' | 'tou' }
+const { thing } = Astro.props;
+---
+{thing === 'ding' && (
+  <svg class="wf wf-ding" aria-hidden="true" focusable="false" width="25" height="16" viewBox="0 0 25 16"><g><path class="tn" d="M2 12.8H23V16H2Z"/><path class="ln" d="M2.5 12.8V16M22.5 12.8V16"/><path class="ln nd" d="M2.5 15.2Q12.5 14.1 22.5 15.2"/><path class="ln cd" d="M12.5 8.9C8.8 6.2 9.7 0.9 12.5 0.9C15.3 0.9 16.2 6.2 12.5 8.9"/><path class="fit" d="M2 12.8V11Q2 8.6 5 8.6H20Q23 8.6 23 11V12.8Z"/></g><g class="b2" transform="translate(27 0)"><path class="tn" d="M2 12.8H23V16H2Z"/><path class="ln" d="M2.5 12.8V16M22.5 12.8V16"/><path class="ln nd" d="M2.5 15.2Q12.5 14.1 22.5 15.2"/><path class="ln cd" d="M12.5 8.9C8.8 6.2 9.7 0.9 12.5 0.9C15.3 0.9 16.2 6.2 12.5 8.9"/><path class="fit" d="M2 12.8V11Q2 8.6 5 8.6H20Q23 8.6 23 11V12.8Z"/></g></svg>
+)}
+{thing === 'tou' && (
+  <svg class="wf wf-tou" aria-hidden="true" focusable="false" width="25" height="48" viewBox="0 0 25 48"><g><path class="tn ln" d="M5.7 4.6C2.9 6.6 0.7 12.4 0.7 19C0.7 25.4 4.7 31 7.6 36C9.9 39.6 12.2 44.6 12.5 48C12.8 44.6 15.1 39.6 17.4 36C20.3 31 24.3 25.4 24.3 19C24.3 12.4 22.1 6.6 19.3 4.6Z"/><path class="mo" d="M4.44 30.64C5.48 32.5 6.61 34.29 7.6 36C9.9 39.6 12.2 44.6 12.5 48C12.8 44.6 15.1 39.6 17.4 36C18.39 34.29 19.52 32.5 20.56 30.64C17.46 28.24 14.62 31.44 12.5 30.44C10.14 29.34 5.84 28.44 4.44 30.64Z"/><path class="ln hr" d="M12.5 6.2V27.64"/><path class="fit" d="M2 0V3L3.2 4.8H21.8L23 3V0Z"/></g><g class="b2" transform="translate(27 0)"><path class="tn ln" d="M5.7 4.6C2.9 6.6 0.7 12.4 0.7 19C0.7 25.4 4.7 31 7.6 36C9.9 39.6 12.2 44.6 12.5 48C12.8 44.6 15.1 39.6 17.4 36C20.3 31 24.3 25.4 24.3 19C24.3 12.4 22.1 6.6 19.3 4.6Z"/><path class="mo" d="M4.44 30.64C5.48 32.5 6.61 34.29 7.6 36C9.9 39.6 12.2 44.6 12.5 48C12.8 44.6 15.1 39.6 17.4 36C18.39 34.29 19.52 32.5 20.56 30.64C17.46 28.24 14.62 31.44 12.5 30.44C10.14 29.34 5.84 28.44 4.44 30.64Z"/><path class="ln hr" d="M12.5 6.2V27.64"/><path class="fit" d="M2 0V3L3.2 4.8H21.8L23 3V0Z"/></g></svg>
+)}

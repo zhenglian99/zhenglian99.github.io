@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
 import Seal from '../components/Seal.astro';
@@ -12,6 +12,7 @@ import { Content as About } from '../data/about.md';
 import portrait from '../assets/portrait.jpg';
 import { site } from '../data/site';
 import { posts as getPosts, dateRange } from '../lib/content';
+import { ld } from '../lib/ld';
 
 const experience = (await getCollection('experience')).map((e) => e.data).sort((a, b) => b.start.localeCompare(a.start));
 const job = (e: (typeof experience)[number]) => ({ when: dateRange(e.start, e.end), what: e.role, where: e.org, note: e.note });
@@ -22,27 +23,52 @@ const degrees = (await getCollection('education'))
   .flatMap((e) => e.data.degrees.map((d) => ({ when: String(d.year), what: d.degree, where: e.data.school, year: d.year })))
   .sort((a, b) => b.year - a.year);
 const latest = (await getPosts()).slice(0, 3);
+// On paper a link cannot be followed, so the printed page sets each address after its name (see the print block in
+// global.css): the address without its scheme, e.g. github.com/zhenglian99.
+const addr = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+// For search engines: the site, this page and the person it is about, from the same data as the page.
+// Never an email: the address is not written out anywhere, metadata included.
+const { home, id } = ld(Astro.site!);
+const now = experience.find((e) => e.group === 'industry' && !e.end);
+const schools = [...new Set((await getCollection('education')).map((e) => e.data.school))];
+const photo = await getImage({ src: portrait, format: 'jpg' });
+const graph = {
+  '@graph': [
+    { '@type': 'WebSite', '@id': id.website, url: home, name: site.title, inLanguage: 'en', publisher: { '@id': id.person } },
+    {
+      '@type': 'ProfilePage', '@id': id.page, url: home, name: site.title, description: site.description, inLanguage: 'en',
+      isPartOf: { '@id': id.website }, mainEntity: { '@id': id.person },
+    },
+    {
+      '@type': 'Person', '@id': id.person, name: site.name, url: home, image: new URL(photo.src, Astro.site).href,
+      ...(now && { jobTitle: now.role, worksFor: { '@type': 'Organization', name: now.org } }),
+      alumniOf: schools.map((name) => ({ '@type': 'EducationalOrganization', name })),
+      sameAs: [site.github.url, site.linkedin.url],
+    },
+  ],
+};
 ---
-<Base>
+<Base ld={graph}>
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
     <Section zh="卷首" first label="Introduction" bodyClass="tp">
       <h1 class="name">Zheng Lian<Seal /></h1>
       <p class="one">{site.tagline}</p>
       <p class="links">
-        <Email />
-        <a href={site.github.url}>GitHub</a>
-        <a href={site.linkedin.url}>LinkedIn</a>
+        <Email fold />
+        <a href={site.github.url} rel="me" data-addr={addr(site.github.url)}>GitHub</a>
+        <a href={site.linkedin.url} rel="me" data-addr={addr(site.linkedin.url)}>LinkedIn</a>
       </p>
     </Section>
   </div>
 
-  <Section id="about" zh="序">
-    <h2 class="h2">About</h2>
+  <Section id="about" zh="序" labelledby="t-about">
+    <h2 class="h2" id="t-about">About</h2>
     <div class="cols">
       <div class="aside">
         <figure class="portrait">
-          <Picture src={portrait} formats={['avif', 'webp']} alt="Portrait of Zheng Lian" />
+          <Picture src={portrait} formats={['avif', 'webp']} alt="Portrait of Zheng Lian" loading="eager" />
         </figure>
       </div>
       <div class="prose">
@@ -51,25 +77,26 @@ const latest = (await getPosts()).slice(0, 3);
     </div>
   </Section>
 
-  <Section id="experience" zh="履历">
-    <h2 class="h2">Experience</h2>
+  <Section id="experience" zh="履历" labelledby="t-experience">
+    <h2 class="h2" id="t-experience">Experience</h2>
     <Ledger id="t-industry" caption="Industry" rows={industry} />
     <Ledger id="t-research" caption="Research" rows={research} next />
     <Ledger id="t-teaching" caption="Teaching" rows={teaching} next />
   </Section>
 
-  <Section id="education" zh="求学">
+  <Section id="education" zh="求学" labelledby="t-education">
     <h2 class="h2" id="t-education">Education</h2>
     <Ledger id="t-education" heads={['Year', 'Degree', 'School']} rows={degrees} />
   </Section>
 
   {latest.length > 0 && (
-    <Section id="blog" zh="札记">
-      <div class="hgrp"><h2 class="h2">Blog</h2><p class="aux"><a href="/blog/">All posts</a><a href="/rss.xml">RSS</a></p></div>
+    <Section id="blog" zh="札记" labelledby="t-blog">
+      <div class="hgrp"><h2 class="h2" id="t-blog">Blog</h2><p class="aux"><a href="/blog/">All posts</a><a href="/rss.xml">RSS</a></p></div>
       <Toc entries={latest} />
     </Section>
   )}
 
+  {/* Last, after the text: this list repeats the header's links (see Contents.astro). */}
   <Contents items={[
     { href: '#about', label: 'About' },
     { href: '#experience', label: 'Experience' },

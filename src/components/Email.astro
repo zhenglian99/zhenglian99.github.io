@@ -1,9 +1,12 @@
 ---
 // The email address, never written out: the page shows a pattern people can read
 // ("[first_name][last_initial] at cs.stanford.edu") as plain text, not a link. Screen readers hear it in words.
+// `fold` (the title page) puts a <wbr> between the pattern's bracketed parts, so very large text can fold it there
+// rather than run off the screen. It adds no character: the text shown and copied is still the pattern whole.
 import { site } from '../data/site';
-interface Props { class?: string }
-const { class: cls } = Astro.props;
+interface Props { class?: string; fold?: boolean }
+const { class: cls, fold = false } = Astro.props;
 const { domain, pattern } = site.email;
+const parts = fold ? pattern.shown.split(/(?<=\])(?=\[)/) : [pattern.shown];   // "[first_name]", "[last_initial]"
 ---
-<span class:list={['em', cls]}><span class="em-p" aria-hidden="true">{pattern.shown}</span> <span class="em-d" aria-hidden="true">at {domain}</span><span class="vh" data-sr={`Email: ${pattern.spoken} at ${domain}`}></span></span>
+<span class:list={['em', cls]}><span class="em-p" aria-hidden="true">{parts.map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span> <span class="em-d" aria-hidden="true">at {domain}</span><span class="vh" data-sr={`Email: ${pattern.spoken} at ${domain}`}></span></span>

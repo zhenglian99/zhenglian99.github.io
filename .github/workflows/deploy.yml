@@ -7,10 +7,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# The build (which installs packages and runs their scripts) can only read the repository; only the deploy job,
+# which runs no code from the repository, may publish.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -21,14 +21,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Runs `npm run build`, which also stops on unfilled [placeholders] (CI is set here).
+      # Types and content schemas (astro check), then `npm run build`, which also stops on unfilled [placeholders]
+      # (CI is set here).
       - uses: withastro/action@v6
         with:
           node-version: 24
+          build-cmd: npm run check && npm run build
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
