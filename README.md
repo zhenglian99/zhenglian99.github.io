@@ -29,6 +29,7 @@ npm run check     # types and content schemas
 | Projects | `src/content/projects/*.md(x)` |
 | Essays | `src/content/writing/*.md(x)` |
 | Colors, type, layout | `src/styles/global.css` |
+| Paper texture (乌丝栏 ruled columns: grain tiles; the rules are CSS) | `public/tex/` |
 | Portrait | `src/assets/portrait.jpg` |
 
 **Projects and essays**

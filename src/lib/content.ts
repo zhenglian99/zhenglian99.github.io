@@ -21,8 +21,9 @@ export function dateRange(start: string, end?: string): string {
   const [sy, sm] = start.split('-').map(Number);
   if (!end) return `${sy} – now`;
   const [ey, em] = end.split('-').map(Number);
-  if (sy === ey) return `${MONTHS[sm - 1]} – ${MONTHS[em - 1]} ${ey}`;
-  return `${MONTHS[sm - 1]} ${sy} – ${MONTHS[em - 1]} ${ey}`;
+  // No-break spaces keep a month with its year, so a range only ever breaks at the dash.
+  if (sy === ey) return `${MONTHS[sm - 1]} – ${MONTHS[em - 1]}\u00a0${ey}`;
+  return `${MONTHS[sm - 1]}\u00a0${sy} – ${MONTHS[em - 1]}\u00a0${ey}`;
 }
 
 const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opts, timeZone: 'UTC' });

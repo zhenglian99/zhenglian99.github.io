@@ -14,8 +14,8 @@ const items = [
   { label: 'About', href: home ? '#about' : '/#about' },
   { label: 'Experience', href: home ? '#experience' : '/#experience' },
   { label: 'Education', href: home ? '#education' : '/#education' },
-  hasProjects && { label: 'Projects', href: home ? '#projects' : '/projects/' },
-  hasWriting && { label: 'Writing', href: home ? '#writing' : '/writing/' },
+  { label: 'Projects', href: home && hasProjects ? '#projects' : '/projects/' },
+  { label: 'Writing', href: home && hasWriting ? '#writing' : '/writing/' },
   { label: 'Contact', href: '#contact' },
 ].filter((x): x is { label: string; href: string } => Boolean(x));
 ---
