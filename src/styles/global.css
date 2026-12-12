@@ -42,6 +42,7 @@
 }
 /* Browsers without light-dark() (Safari before 17.5, Chrome before 123) get the light theme. */
 @supports not (color: light-dark(#000, #fff)) {
+  html, html[data-theme='dark'] { background-color: #f4eee2 !important; }
   :root { --rule: rgba(28, 37, 51, .085); --paper: #f4eee2; --ink: #1c2533; --i86: #3a414c; --i70: #5d6168; --i52: #848587; --i16: #d1cec6; --slot: #e8e0cf; --red: #ad3428; --seal: #ad3428; --band: #1c2533; --band-rule: #4a5363; }
 }
 :root[data-theme='light'] { color-scheme: light; }
@@ -50,10 +51,12 @@
 *, *::before, *::after { box-sizing: border-box; }
 html {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-text-size-adjust: 100%;
-  /* The page itself is plain paper colour. The texture lives on its own layer (body::before), so if a
-     browser fails to draw the texture, the paper colour is never lost with it. */
-  background-color: var(--paper);
+  /* The page itself is plain paper colour, written as plain hex (not light-dark()) so every browser paints it.
+     The texture lives on its own layer (body::before), so the paper colour is never lost with it. */
+  background-color: #f4eee2;
 }
+@media (prefers-color-scheme: dark) { html:not([data-theme='light']) { background-color: #161d29; } }
+html[data-theme='dark'] { background-color: #161d29; }
 body { position: relative; min-height: 100vh; }
 body::before {
   content: '';
