@@ -4,7 +4,7 @@
 
 export const site = {
   name: 'Zheng Lian',
-  title: 'Zheng Lian · Software Engineer',
+  title: 'Zheng Lian',
   description: 'Zheng Lian is a software engineer at NVIDIA. Before that, computer science at Stanford.',
   tagline: 'I like building things.',
   // Never shown whole: the page shows `pattern`, and a click opens a mail to user@domain (see Email.astro).
