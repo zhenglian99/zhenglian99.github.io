@@ -1,5 +1,5 @@
 # The Experience ledgers on the home page, built from this file.
-# group: industry | teaching. Dates are "YYYY-MM"; leave `end` out for a current role.
+# group: industry | research | teaching (one table each, in that order). Dates are "YYYY-MM"; leave `end` out for a current role.
 # `note` is an optional second line under the role.
 
 - id: nvidia
@@ -26,12 +26,6 @@
   org: NVIDIA
   start: "2021-06"
   end: "2021-09"
-- id: goldwind-intern
-  group: industry
-  role: Software Engineer Intern
-  org: Goldwind
-  start: "2019-06"
-  end: "2019-09"
 
 - id: cs103-head-ta
   group: teaching
@@ -39,6 +33,12 @@
   org: Stanford University
   start: "2022-09"
   end: "2022-12"
+- id: cs103-ta
+  group: teaching
+  role: TA, CS 103
+  org: Stanford University
+  start: "2021-09"
+  end: "2022-06"
 - id: cs106a-head-ta
   group: teaching
   role: Head TA, CS 106A
@@ -46,7 +46,7 @@
   start: "2021-06"
   end: "2021-09"
 - id: svl-research
-  group: teaching
+  group: research
   role: Research Assistant, BEHAVIOR project
   org: Stanford Vision and Learning Lab
   start: "2020-06"

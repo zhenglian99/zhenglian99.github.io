@@ -15,6 +15,7 @@ import { posts as getPosts, dateRange } from '../lib/content';
 const experience = (await getCollection('experience')).map((e) => e.data).sort((a, b) => b.start.localeCompare(a.start));
 const job = (e: (typeof experience)[number]) => ({ when: dateRange(e.start, e.end), what: e.role, where: e.org, note: e.note });
 const industry = experience.filter((e) => e.group === 'industry').map(job);
+const research = experience.filter((e) => e.group === 'research').map(job);
 const teaching = experience.filter((e) => e.group === 'teaching').map(job);
 const degrees = (await getCollection('education'))
   .flatMap((e) => e.data.degrees.map((d) => ({ when: String(d.year), what: d.degree, where: e.data.school, year: d.year })))
@@ -53,7 +54,8 @@ const latest = (await getPosts()).slice(0, 3);
   <Section id="experience" zh="履历">
     <h2 class="h2">Experience</h2>
     <Ledger id="t-industry" caption="Industry" rows={industry} />
-    <Ledger id="t-teaching" caption="Teaching and research" rows={teaching} next />
+    <Ledger id="t-research" caption="Research" rows={research} next />
+    <Ledger id="t-teaching" caption="Teaching" rows={teaching} next />
   </Section>
 
   <Section id="education" zh="求学">

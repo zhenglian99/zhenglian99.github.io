@@ -7,7 +7,7 @@ const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'use "YYYY-MM"');
 const experience = defineCollection({
   loader: file('src/data/experience.yaml'),
   schema: z.object({
-    group: z.enum(['industry', 'teaching']),
+    group: z.enum(['industry', 'research', 'teaching']),
     role: z.string(),
     org: z.string(),
     start: month,

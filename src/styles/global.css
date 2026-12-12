@@ -10,7 +10,12 @@
   --grain: url(/tex/silan-light.webp);
   --pitch: 40px;  /* the rail column's width, so each ruled column could hold one column of labels */
   --gut: 32px;    /* the innermost rule sits one rail gap outside the text */
-  --mw: calc(max(0px, (100% - 1200px) / 2) + clamp(20px, 5vw, 64px) - var(--gut));  /* mirrors .wrap */
+  /* The page: the text block takes the golden section of the window (61.8%), so the two margins together
+     are the smaller part (38.2%). It keeps at least 760px, so narrower windows keep their usual margins,
+     and stops at 1000px on very wide screens. Percentages resolve against the page width where these are used. */
+  --side: clamp(20px, 5vw, 64px);                     /* the least margin on each side */
+  --measure: min(1000px, max(61.8%, 760px));          /* the text block's width */
+  --mw: calc(max(var(--side), (100% - var(--measure)) / 2) - var(--gut));  /* each margin, less the gutter; mirrors .wrap */
   --ink: light-dark(#1c2533, #f4eee2);   /* 焦 name, headings, rules */
   --i86: light-dark(#3a414c, #d6d1c7);   /* 浓 running text */
   --i70: light-dark(#5d6168, #a3a29f);   /* 重 dates, labels */
@@ -87,7 +92,7 @@ a { color: var(--ink); text-decoration-color: var(--i52); text-decoration-thickn
 a:hover { color: var(--red); text-decoration-color: var(--red); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 64px); }
+.wrap { max-width: calc(var(--measure) + 2 * var(--side)); margin: 0 auto; padding: 0 var(--side); }
 /* On a short page, the dark back cover still reaches the bottom of the window. */
 body { display: flex; flex-direction: column; }
 body > .wrap { flex: 1 0 auto; width: 100%; }
@@ -155,7 +160,7 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .led th:last-child { width: 78%; }
 .led .d { font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; color: var(--i70); }
 .led .o { font-style: italic; }
-.ro { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2px 16px; align-items: baseline; }
+.ro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2px 16px; align-items: baseline; }
 .led .sub { display: block; margin-top: 2px; font-size: 16px; line-height: 1.45; color: var(--i70); }
 .tcap { margin: 0 0 10px; font: 400 25px/1.25 var(--serif); color: var(--ink); }
 .tcap.next { margin-top: 36px; }
@@ -226,9 +231,9 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .article :not(pre) > code { padding: .08em .3em; background: var(--slot); font: .82em var(--mono); color: var(--ink); }
 .article hr { margin: 2em 0; border: 0; border-top: 1px solid var(--i16); }
 .article .fig { margin: .4em 0 1.6em; }
-/* sidenotes: red-ink notes 朱批 in the right margin, inline below 1100px */
+/* sidenotes: red-ink notes 朱批 in a column beside the text, or inline when the page is too narrow (see below) */
 .snr { font: 500 11px/0 var(--mono); color: var(--red); margin: 0 2px; }
-.sn { float: right; clear: right; width: 250px; margin: .2em -306px 1em 0; font: italic 400 16px/1.45 var(--serif); color: var(--red); }
+.sn { float: right; clear: right; width: 220px; margin: .2em -260px 1em 0; font: italic 400 16px/1.45 var(--serif); color: var(--red); }
 .sn sup { font: normal 500 11px/0 var(--mono); margin-right: 3px; }
 .end { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: clamp(28px, 3.5vw, 40px) 0 0; max-width: 34em; }
 .end .seal { width: 34px; height: 34px; }
@@ -240,10 +245,14 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .pn .t { font-size: 20px; color: var(--ink); }
 .pn .next { text-align: right; }
 
-@media (min-width: 1100px) {
-  .article { max-width: min(34em, 100% - 306px); }
+/* Margin notes take a column beside the text only when a post's body can hold the full 34em text column
+   plus the 260px note column (34em at 19px + 260px = 906px), so the text never narrows to make room.
+   Narrower, they sit inline under the sentence they belong to. */
+.bd.lead { container-type: inline-size; }
+@container (min-width: 906px) {
+  .article { max-width: min(34em, 100% - 260px); }
 }
-@media (max-width: 1099px) {
+@container (max-width: 905.98px) {
   .sn { float: none; display: block; width: auto; margin: .6em 0 1em; padding-left: 14px; border-left: 1px solid var(--red); }
 }
 @media (max-width: 760px) {
