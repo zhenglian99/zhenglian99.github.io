@@ -5,11 +5,13 @@
 :root {
   color-scheme: light dark;
   --paper: light-dark(#f4eee2, #161d29);
-  /* 乌丝栏 ruled paper: the paper colour itself, a faint grain tile, and four column rules beside the text */
-  --rule: rgb(28 37 51 / .085);  /* not light-dark(): some browsers reject it inside gradients; dark is set below */
+  /* The page as an open book on a desk: the paper colour with a faint grain tile; beside the text, the printed border
+     of a woodblock page (左右双边: a thin rule inside, a thick one outside); and the paper beyond it a shade apart
+     (darker by day, lighter at night). */
+  --frame: rgb(28 37 51 / .15);   /* not light-dark(): some browsers reject it inside gradients; dark is set below */
+  --desk: rgb(28 37 51 / .035);
   --grain: url(/tex/silan-light.webp);
-  --pitch: 40px;  /* the rail column's width, so each ruled column could hold one column of labels */
-  --gut: 32px;    /* the innermost rule sits one rail gap outside the text */
+  --gut: 32px;    /* the frame sits this far outside the text */
   /* The page: the text block takes the golden section of the window (61.8%), so the two margins together
      are the smaller part (38.2%). It keeps at least 760px, so narrower windows keep their usual margins,
      and stops at 1000px on very wide screens. Percentages resolve against the page width where these are used. */
@@ -45,10 +47,15 @@
   --mono: var(--font-mono);
   --zh: var(--font-zh);
 }
+/* Each margin in whole pixels, so the frame's 1px rule never falls on a half pixel: there it blurs on one side only
+   and the two sides stop matching. Browsers without round() keep the exact width. The 0px below 1100 still wins. */
+@supports (width: round(down, 1.5px, 1px)) {
+  :root { --mw: round(down, calc(max(var(--side), (100% - var(--measure)) / 2) - var(--gut)), 1px); }
+}
 /* Browsers without light-dark() (Safari before 17.5, Chrome before 123) get the light theme. */
 @supports not (color: light-dark(#000, #fff)) {
   html, html[data-theme='dark'] { background-color: #f4eee2 !important; }
-  :root { --rule: rgba(28, 37, 51, .085); --paper: #f4eee2; --ink: #1c2533; --i86: #3a414c; --i70: #5d6168; --i52: #848587; --i16: #d1cec6; --slot: #e8e0cf; --red: #ad3428; --seal: #ad3428; --band: #1c2533; --band-rule: #4a5363; }
+  :root { --frame: rgba(28, 37, 51, .15); --desk: rgba(28, 37, 51, .035); --paper: #f4eee2; --ink: #1c2533; --i86: #3a414c; --i70: #5d6168; --i52: #848587; --i16: #d1cec6; --slot: #e8e0cf; --red: #ad3428; --seal: #ad3428; --band: #1c2533; --band-rule: #4a5363; }
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
@@ -72,8 +79,9 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(to left, var(--rule) 0 1px, transparent 1px var(--pitch), var(--rule) var(--pitch) calc(var(--pitch) + 1px), transparent calc(var(--pitch) + 1px) calc(2 * var(--pitch)), var(--rule) calc(2 * var(--pitch)) calc(2 * var(--pitch) + 1px), transparent calc(2 * var(--pitch) + 1px) calc(3 * var(--pitch)), var(--rule) calc(3 * var(--pitch)) calc(3 * var(--pitch) + 1px), transparent calc(3 * var(--pitch) + 1px)),
-    linear-gradient(to right, var(--rule) 0 1px, transparent 1px var(--pitch), var(--rule) var(--pitch) calc(var(--pitch) + 1px), transparent calc(var(--pitch) + 1px) calc(2 * var(--pitch)), var(--rule) calc(2 * var(--pitch)) calc(2 * var(--pitch) + 1px), transparent calc(2 * var(--pitch) + 1px) calc(3 * var(--pitch)), var(--rule) calc(3 * var(--pitch)) calc(3 * var(--pitch) + 1px), transparent calc(3 * var(--pitch) + 1px)),
+    /* each margin, drawn from the text outward: thin rule, gap, thick rule, then the desk to the window's edge */
+    linear-gradient(to left, var(--frame) 0 1px, transparent 1px 5px, var(--frame) 5px 7px, var(--desk) 7px),
+    linear-gradient(to right, var(--frame) 0 1px, transparent 1px 5px, var(--frame) 5px 7px, var(--desk) 7px),
     var(--grain);
   background-position: left top, right top, 0 0;
   background-size: var(--mw) 100%, var(--mw) 100%, 240px 240px;
@@ -366,10 +374,10 @@ main:focus { outline: none; }
   #about .bd { grid-template-columns: minmax(0, 1fr) 100px; }
 }
 
-/* 乌丝栏: the dark grain, no rules where the margins are too narrow, and plain paper when contrast matters most */
+/* The book on the desk: the dark grain, no frame where the margins are too narrow, and plain paper when contrast matters most */
 @supports (color: light-dark(#000, #fff)) {
-  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --grain: url(/tex/silan-dark.webp); --rule: rgb(244 238 226 / .085); } }
-  :root[data-theme='dark'] { --grain: url(/tex/silan-dark.webp); --rule: rgb(244 238 226 / .085); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --grain: url(/tex/silan-dark.webp); --frame: rgb(244 238 226 / .15); --desk: rgb(244 238 226 / .035); } }
+  :root[data-theme='dark'] { --grain: url(/tex/silan-dark.webp); --frame: rgb(244 238 226 / .15); --desk: rgb(244 238 226 / .035); }
 }
 @media (width < 1100px) { :root { --mw: 0px; } }
 @media (prefers-contrast: more), (forced-colors: active) { body::before { content: none; } }

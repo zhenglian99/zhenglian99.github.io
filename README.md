@@ -28,7 +28,7 @@ npm run check     # types and content schemas
 | Education (one row per degree) | `src/data/education.yaml` |
 | Blog posts | `src/content/blog/*.md(x)` |
 | Colors, type, layout | `src/styles/global.css` |
-| Paper texture (乌丝栏 ruled columns: grain tiles; the rules are CSS) | `public/tex/` |
+| Paper texture (grain tiles; the double frame and the shaded margins are CSS) | `public/tex/` |
 | Portrait | `src/assets/portrait.jpg` |
 
 **Blog**
