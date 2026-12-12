@@ -50,8 +50,17 @@
 *, *::before, *::after { box-sizing: border-box; }
 html {
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-text-size-adjust: 100%;
-  /* The paper colour stands alone, so if a browser rejects the texture layers it still paints the paper. */
+  /* The page itself is plain paper colour. The texture lives on its own layer (body::before), so if a
+     browser fails to draw the texture, the paper colour is never lost with it. */
   background-color: var(--paper);
+}
+body { position: relative; min-height: 100vh; }
+body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image:
     linear-gradient(to left, var(--rule) 0 1px, transparent 1px var(--pitch), var(--rule) var(--pitch) calc(var(--pitch) + 1px), transparent calc(var(--pitch) + 1px) calc(2 * var(--pitch)), var(--rule) calc(2 * var(--pitch)) calc(2 * var(--pitch) + 1px), transparent calc(2 * var(--pitch) + 1px) calc(3 * var(--pitch)), var(--rule) calc(3 * var(--pitch)) calc(3 * var(--pitch) + 1px), transparent calc(3 * var(--pitch) + 1px)),
     linear-gradient(to right, var(--rule) 0 1px, transparent 1px var(--pitch), var(--rule) var(--pitch) calc(var(--pitch) + 1px), transparent calc(var(--pitch) + 1px) calc(2 * var(--pitch)), var(--rule) calc(2 * var(--pitch)) calc(2 * var(--pitch) + 1px), transparent calc(2 * var(--pitch) + 1px) calc(3 * var(--pitch)), var(--rule) calc(3 * var(--pitch)) calc(3 * var(--pitch) + 1px), transparent calc(3 * var(--pitch) + 1px)),
@@ -403,4 +412,4 @@ main:focus { outline: none; }
   :root[data-theme='dark'] { --grain: url(/tex/silan-dark.webp); --rule: rgb(244 238 226 / .085); }
 }
 @media (width < 1100px) { :root { --mw: 0px; } }
-@media (prefers-contrast: more), (forced-colors: active) { html { background: var(--paper); } }
+@media (prefers-contrast: more), (forced-colors: active) { body::before { content: none; } }
