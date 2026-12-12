@@ -11,7 +11,8 @@
     "build": "astro build && node scripts/check-glyphs.mjs && node scripts/check-placeholders.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "fonts": "python3 scripts/subset_fonts.py"
+    "fonts": "python3 scripts/subset_fonts.py",
+    "cards": "python3 scripts/og_cards.py"
   },
   "dependencies": {
     "@astrojs/mdx": "8.2.0",

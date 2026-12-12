@@ -9,7 +9,7 @@ if (!src && !import.meta.env.DEV) throw new Error('Figure: no src. An empty slot
 ---
 <figure class:list={['fig', cls]}>
   <div class="mount">
-    {src ? <Image src={src} alt={alt ?? ''} widths={[700, 1000, 1400]} sizes="(min-width: 800px) 646px, 100vw" /> : <div class="slot" style={`aspect-ratio:${ratio}`}>{label}</div>}
+    {src ? <Image src={src} alt={alt ?? ''} widths={[700, 1000, 1400]} sizes="(min-width: 720px) 570px, 90vw" /> : <div class="slot" style={`aspect-ratio:${ratio}`}>{label}</div>}
   </div>
   {caption && <figcaption><span class="mono">FIG. {n}</span> {caption}</figcaption>}
 </figure>

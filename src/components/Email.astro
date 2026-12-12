@@ -9,4 +9,4 @@ const { class: cls } = Astro.props;
 const rev = (s: string) => [...s].reverse().join('');
 const { user, domain, pattern } = site.email;
 ---
-<a class:list={['em', cls]} href="/#contact" data-u={rev(user)} data-d={rev(domain)} aria-label={`Email: ${pattern.spoken} at ${domain}`}><span class="em-p">{pattern.shown}</span> at {domain}</a>
+<a class:list={['em', cls]} href="/#contact" data-u={rev(user)} data-d={rev(domain)} aria-label={`Email: ${pattern.spoken} at ${domain}`}><span class="em-p">{pattern.shown}</span> <span class="em-d">at {domain}</span></a>

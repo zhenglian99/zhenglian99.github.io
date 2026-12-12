@@ -9,7 +9,7 @@ const posts = await getPosts();
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
     <Section zh="札记" first label="Blog">
-      <div class="hgrp" style="margin-bottom:clamp(32px,4vw,56px)"><h1 class="ttl">Blog</h1>{posts.length > 0 && <p class="aux"><a href="/rss.xml">RSS</a></p>}</div>
+      <div class="hgrp" style={posts.length > 0 ? 'margin-bottom:clamp(32px,4vw,56px)' : 'margin-bottom:0'}><h1 class="ttl">Blog</h1>{posts.length > 0 && <p class="aux"><a href="/rss.xml">RSS</a></p>}</div>
       {posts.length === 0 ? <p class="empty">Posts will appear here.</p> : <Toc entries={posts} />}
     </Section>
   </div>

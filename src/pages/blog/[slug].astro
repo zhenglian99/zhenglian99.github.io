@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Section from '../../components/Section.astro';
@@ -15,8 +17,10 @@ const { entry, newer, older } = Astro.props;
 const { title, description, date, updated, tags } = entry.data;
 const { Content } = await render(entry);
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+// The post's own link preview card, once `npm run cards` has drawn it; until then the site's card.
+const card = existsSync(join(process.cwd(), 'public', 'og', `${entry.id}.png`)) ? `/og/${entry.id}.png` : undefined;
 ---
-<Base title={title} description={description} type="article" current="Blog" short>
+<Base title={title} description={description} type="article" current="Blog" short image={card} imageAlt={card ? title : undefined}>
   <div class="top">
     <div class="frame" aria-hidden="true"></div>
     <Section as="article" zh="札记" first labelledby="etitle" bodyClass="lead">

@@ -2,14 +2,16 @@
 // A ledger: a plain table of when | what and where (years | role and organization, year | degree and school).
 // What and where share a cell on an inner grid, so phones can stack them without restyling the table.
 // With a caption, the ledger gets its own small heading; without one, `id` names the heading already above it.
+// `next` marks a ledger that follows one with the same columns: it gets room above its caption, and its
+// column heads are read by screen readers but not printed again.
 import { keepCodes } from '../lib/content';
 interface Row { when: string; what: string; where: string; note?: string }
 interface Props { id: string; caption?: string; heads?: [string, string, string]; rows: Row[]; next?: boolean }
 const { id, caption, heads = ['Years', 'Role', 'Organization'], rows, next = false } = Astro.props;
 ---
 {caption && <h3 class:list={['tcap', { next }]} id={id}>{caption}</h3>}
-<table class="led" aria-labelledby={id}>
-  <thead><tr><th scope="col">{heads[0]}</th><th scope="col"><div class="ro"><span>{heads[1]}</span><span class="ro2">{heads[2]}</span></div></th></tr></thead>
+<table class:list={['led', { quiet: next }]} aria-labelledby={id}>
+  <thead><tr><th scope="col"><span>{heads[0]}</span></th><th scope="col"><div class="ro"><span>{heads[1]}</span><span class="ro2">{heads[2]}</span></div></th></tr></thead>
   <tbody>
     {rows.map((r) => (
       <tr>

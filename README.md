@@ -22,7 +22,7 @@ npm run check     # types and content schemas
 
 | What | File |
 |---|---|
-| Name, tagline, links | `src/data/site.ts` |
+| Name, tagline, role, links | `src/data/site.ts` |
 | About text | `src/data/about.md` |
 | Experience ledgers | `src/data/experience.yaml` |
 | Education (one row per degree) | `src/data/education.yaml` |
@@ -30,11 +30,13 @@ npm run check     # types and content schemas
 | Colors, type, layout | `src/styles/global.css` |
 | Paper texture (grain tiles; the double frame and the shaded margins are CSS) | `public/tex/` |
 | Portrait | `src/assets/portrait.jpg` |
+| Link preview cards (drawn by `scripts/og_cards.py`) | `public/og.png`, `public/og/` |
 
 **Blog**
 - **Pages:** every post gets its own page at `/blog/<file-name>/`. `/blog/` lists them all, newest first, and the home page shows the latest three. There is also an RSS feed at `/rss.xml`.
 - **Drafts:** a post with `draft: true` shows in `npm run dev` only. The `example-*` files are worked examples; copy one to start, then delete them.
 - **Before the first post:** the home page leaves out its Blog section, and `/blog/` says that posts will appear there.
+- **Preview cards:** when you publish a post, run `npm run build && npm run cards`, commit the new `public/og/<file-name>.png`, and the post's links show its own card. Until then they show the site's card.
 
 **In MDX**, two components are available without importing them:
 - `<Note n={1}>…</Note>` puts a red-ink margin note beside the sentence it follows.
@@ -47,6 +49,16 @@ The site went live without these, so add them when you have the words:
 - **About** (`src/data/about.md`): what you work on at NVIDIA, in plain words; what teaching taught you about building things; and a few lines on what you do away from work.
 - **NVIDIA role** (`src/data/experience.yaml`): the optional `note` line under it.
 - **Blog posts**: copy an `example-*` file in `src/content/blog/` to start.
+
+## Link preview cards
+
+LinkedIn, Slack, iMessage and others show a card for a shared link: `public/og.png` for every page, and `public/og/<post>.png` for a post that has one. `scripts/og_cards.py` draws them from the built pages (name, tagline, the `role` in `site.ts`, the portrait, and each post's title and date), so run it again after changing any of those:
+
+```bash
+npm run build && npm run cards   # then build again and commit public/og*
+```
+
+It needs Playwright for Python (`pip install playwright && python3 -m playwright install chromium`). Sites cache cards, so after changing one, refresh it with LinkedIn's Post Inspector.
 
 ## Checks
 
