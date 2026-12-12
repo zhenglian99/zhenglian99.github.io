@@ -26,33 +26,8 @@ const education = defineCollection({
 });
 
 // Files starting with _ are ignored. Entries with draft: true show in `npm run dev` only.
-const projects = defineCollection({
-  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/projects' }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      summary: z.string(),
-      year: z.union([z.number(), z.string()]),
-      role: z.string().optional(),
-      stack: z.array(z.string()).default([]),
-      links: z
-        .object({ code: z.url().optional(), demo: z.url().optional(), paper: z.url().optional() })
-        .default({}),
-      cover: image().optional(),
-      coverAlt: z.string().optional(),
-      caption: z.string().optional(),
-      /** Plate order: 1 is the featured project. */
-      order: z.number().default(99),
-      draft: z.boolean().default(false),
-    })
-      .refine((d) => d.draft || (d.cover && d.coverAlt?.trim()), {
-        message: 'A published project needs cover and coverAlt (keep draft: true until it has a picture)',
-        path: ['cover'],
-      }),
-});
-
-const writing = defineCollection({
-  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/writing' }),
+const blog = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -63,4 +38,4 @@ const writing = defineCollection({
   }),
 });
 
-export const collections = { experience, education, projects, writing };
+export const collections = { experience, education, blog };

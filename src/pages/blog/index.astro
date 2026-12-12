@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/Section.astro';
+import Toc from '../../components/Toc.astro';
+import { posts as getPosts } from '../../lib/content';
+const posts = await getPosts();
+---
+<Base title="Blog" description="Posts by Zheng Lian." current="Blog" index short noindex={posts.length === 0}>
+  <div class="top">
+    <div class="frame" aria-hidden="true"></div>
+    <Section zh="札记" first label="Blog">
+      <div class="hgrp" style="margin-bottom:clamp(32px,4vw,56px)"><h1 class="ttl">Blog</h1>{posts.length > 0 && <p class="aux"><a href="/rss.xml">RSS</a></p>}</div>
+      {posts.length === 0 ? <p class="empty">Posts will appear here.</p> : <Toc entries={posts} />}
+    </Section>
+  </div>
+</Base>

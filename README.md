@@ -26,21 +26,19 @@ npm run check     # types and content schemas
 | About text | `src/data/about.md` |
 | Experience ledgers | `src/data/experience.yaml` |
 | Education and courses | `src/data/education.yaml` |
-| Projects | `src/content/projects/*.md(x)` |
-| Essays | `src/content/writing/*.md(x)` |
+| Blog posts | `src/content/blog/*.md(x)` |
 | Colors, type, layout | `src/styles/global.css` |
 | Paper texture (乌丝栏 ruled columns: grain tiles; the rules are CSS) | `public/tex/` |
 | Portrait | `src/assets/portrait.jpg` |
 
-**Projects and essays**
-- **Order:** projects sort by `order`; plate I is the featured one on the home page. Essays sort by `date`.
-- **Drafts:** an entry with `draft: true` shows in `npm run dev` only. The `example-*` files are worked examples of each page; copy one to start, then delete the examples.
-- **Hidden sections:** the Projects and Writing sections, and their links in the menu, appear once at least one entry is published.
+**Blog**
+- **Pages:** every post gets its own page at `/blog/<file-name>/`. `/blog/` lists them all, newest first, and the home page shows the latest three. There is also an RSS feed at `/rss.xml`.
+- **Drafts:** a post with `draft: true` shows in `npm run dev` only. The `example-*` files are worked examples; copy one to start, then delete them.
+- **Before the first post:** the home page leaves out its Blog section, and `/blog/` says that posts will appear there.
 
 **In MDX**, two components are available without importing them:
 - `<Note n={1}>…</Note>` puts a red-ink margin note beside the sentence it follows.
-- `<Figure src={shot} alt="…" caption="…" n={2} />` sets a framed, numbered figure. Import the picture at the top of the MDX file (`import shot from '../../assets/…/shot.png'`) and number figures with `n`. On a project page with a cover, the cover is already FIG. 1.
-- A published project needs `cover` and `coverAlt`; keep `draft: true` until it has a picture.
+- `<Figure src={shot} alt="…" caption="…" n={2} />` sets a framed, numbered figure. Import the picture at the top of the MDX file (`import shot from '../../assets/…/shot.png'`) and number figures with `n`.
 
 ## Still to write
 
@@ -49,7 +47,7 @@ The site went live without these, so add them when you have the words:
 - **About** (`src/data/about.md`): what you work on at NVIDIA, in plain words; what teaching taught you about building things; and a few lines on what you do away from work.
 - **Now** (`src/data/site.ts`): an optional `note`, such as the team you're on.
 - **NVIDIA role** (`src/data/experience.yaml`): the optional `note` line under it.
-- **Projects and essays**: copy an `example-*` file in `src/content/` to start.
+- **Blog posts**: copy an `example-*` file in `src/content/blog/` to start.
 
 ## Checks
 

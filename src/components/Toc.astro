@@ -1,14 +1,14 @@
 ---
-// The writing list: title, dotted leader, date, and a one-line summary.
+// The list of blog posts: title, dotted leader, date, and a one-line summary.
 import type { CollectionEntry } from 'astro:content';
 import { monthYear } from '../lib/content';
-interface Props { entries: CollectionEntry<'writing'>[] }
+interface Props { entries: CollectionEntry<'blog'>[] }
 const { entries } = Astro.props;
 ---
 <ol class="toc" role="list">
   {entries.map((e) => (
     <li>
-      <a href={`/writing/${e.id}/`}>{e.data.title}<span class="ldr" aria-hidden="true"></span><span class="dt"><time datetime={e.data.date.toISOString().slice(0, 10)}>{monthYear(e.data.date)}</time></span></a>
+      <a href={`/blog/${e.id}/`}>{e.data.title}<span class="ldr" aria-hidden="true"></span><span class="dt"><time datetime={e.data.date.toISOString().slice(0, 10)}>{monthYear(e.data.date)}</time></span></a>
       <i>{e.data.description}</i>
     </li>
   ))}

@@ -1,23 +1,19 @@
 ---
 import Disc from './Disc.astro';
-import { projects, writing } from '../lib/content';
 interface Props {
   /** The section this page belongs to, and whether it is that section's index. */
-  current?: 'Projects' | 'Writing';
+  current?: 'Blog';
   index?: boolean;
 }
 const { current, index = false } = Astro.props;
 const home = Astro.url.pathname === '/';
-const hasProjects = (await projects()).length > 0;
-const hasWriting = (await writing()).length > 0;
 const items = [
   { label: 'About', href: home ? '#about' : '/#about' },
   { label: 'Experience', href: home ? '#experience' : '/#experience' },
   { label: 'Education', href: home ? '#education' : '/#education' },
-  { label: 'Projects', href: home && hasProjects ? '#projects' : '/projects/' },
-  { label: 'Writing', href: home && hasWriting ? '#writing' : '/writing/' },
+  { label: 'Blog', href: '/blog/' },
   { label: 'Contact', href: '#contact' },
-].filter((x): x is { label: string; href: string } => Boolean(x));
+];
 ---
 <header class="hd">
   <a class="skip" href="#main">Skip to content</a>

@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 // Code takes its colours from the ink scale in global.css (--code-*), so it follows light and dark.
 const ink = createCssVariablesTheme({ name: 'ink', variablePrefix: '--code-', fontStyle: true });
 
-// Projects or essays with at least one entry that is not a draft. Empty index pages stay out of the sitemap.
+// Whether the blog has at least one post that is not a draft. An empty blog page stays out of the sitemap.
 /** @param {string} dir */
 const hasPublished = (dir) =>
   readdirSync(`./src/content/${dir}`)
@@ -24,7 +24,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       filter: (page) =>
-        (!page.endsWith('/projects/') || hasPublished('projects')) && (!page.endsWith('/writing/') || hasPublished('writing')),
+        !page.endsWith('/blog/') || hasPublished('blog'),
     }),
   ],
   // One small stylesheet: inline it so the first paint does not wait on a second request.
@@ -36,6 +36,8 @@ export default defineConfig({
     '/resume': '/#experience',
     '/contact': '/#contact',
     '/stats': '/',
+    '/projects': '/',
+    '/writing': '/blog/',
   },
   // Every face is self-hosted. The files are cut by scripts/subset_fonts.py.
   fonts: [

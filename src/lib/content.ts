@@ -2,15 +2,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 const visible = ({ data }: { data: { draft: boolean } }) => import.meta.env.DEV || !data.draft;
 
-/** Published projects in plate order (drafts too while developing). */
-export async function projects(): Promise<CollectionEntry<'projects'>[]> {
-  const all = await getCollection('projects', visible);
-  return all.sort((a, b) => a.data.order - b.data.order || String(b.data.year).localeCompare(String(a.data.year)));
-}
-
-/** Published essays, newest first (drafts too while developing). */
-export async function writing(): Promise<CollectionEntry<'writing'>[]> {
-  const all = await getCollection('writing', visible);
+/** Published blog posts, newest first (drafts too while developing). */
+export async function posts(): Promise<CollectionEntry<'blog'>[]> {
+  const all = await getCollection('blog', visible);
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
@@ -29,14 +23,6 @@ export function dateRange(start: string, end?: string): string {
 const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opts, timeZone: 'UTC' });
 export const monthYear = (d: Date) => fmt({ month: 'long', year: 'numeric' }).format(d);
 export const longDate = (d: Date) => fmt({ month: 'long', day: 'numeric', year: 'numeric' }).format(d);
-
-/** Plate numbers: I, II, III … */
-export function roman(n: number): string {
-  const table: [number, string][] = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
-  let out = '';
-  for (const [v, s] of table) while (n >= v) { out += s; n -= v; }
-  return out;
-}
 
 /** About 230 words a minute. */
 export const readingTime = (body = '') => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 230));

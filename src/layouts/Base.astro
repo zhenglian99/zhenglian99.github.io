@@ -4,15 +4,15 @@ import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import BackCover from '../components/BackCover.astro';
 import { site } from '../data/site';
-import { writing } from '../lib/content';
+import { posts } from '../lib/content';
 
 interface Props {
   title?: string;
   description?: string;
   type?: 'website' | 'article';
-  current?: 'Projects' | 'Writing';
+  current?: 'Blog';
   index?: boolean;
-  /** The shorter back cover, for project and essay pages. */
+  /** The shorter back cover, for the blog pages. */
   short?: boolean;
   /** Keep this page out of search results (404, empty index pages). */
   noindex?: boolean;
@@ -20,7 +20,7 @@ interface Props {
 const { title, description = site.description, type = 'website', current, index, short = false, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const hasWriting = (await writing()).length > 0;
+const hasPosts = (await posts()).length > 0;
 ---
 <!doctype html>
 <html lang="en">
@@ -42,7 +42,7 @@ const hasWriting = (await writing()).length > 0;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    {hasWriting && <link rel="alternate" type="application/rss+xml" title={`${site.name} · Writing`} href="/rss.xml" />}
+    {hasPosts && <link rel="alternate" type="application/rss+xml" title={`${site.name} · Blog`} href="/rss.xml" />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <Font cssVariable="--font-text" preload={[{ weight: 400, style: 'normal' }]} />
     <Font cssVariable="--font-display" preload />

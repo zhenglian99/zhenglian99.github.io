@@ -5,20 +5,18 @@ import Base from '../layouts/Base.astro';
 import Section from '../components/Section.astro';
 import Seal from '../components/Seal.astro';
 import Ledger from '../components/Ledger.astro';
-import Plate from '../components/Plate.astro';
 import Toc from '../components/Toc.astro';
 import Email from '../components/Email.astro';
 import { Content as About } from '../data/about.md';
 import portrait from '../assets/portrait.jpg';
 import { site, facts, tools } from '../data/site';
-import { projects as getProjects, writing as getWriting, keepCodes } from '../lib/content';
+import { posts as getPosts, keepCodes } from '../lib/content';
 
 const experience = (await getCollection('experience')).map((e) => e.data).sort((a, b) => b.start.localeCompare(a.start));
 const industry = experience.filter((e) => e.group === 'industry');
 const teaching = experience.filter((e) => e.group === 'teaching');
 const schools = (await getCollection('education')).map((e) => e.data);
-const projects = (await getProjects()).slice(0, 3);
-const essays = (await getWriting()).slice(0, 3);
+const latest = (await getPosts()).slice(0, 3);
 ---
 <Base>
   <div class="top">
@@ -90,20 +88,10 @@ const essays = (await getWriting()).slice(0, 3);
     ))}
   </Section>
 
-  {projects.length > 0 && (
-    <Section id="projects" zh="营造">
-      <div class="hgrp"><h2 class="h2">Selected projects</h2><p class="aux"><a href="/projects/">All projects</a></p></div>
-      <Plate entry={projects[0]} n={1} featured solo={projects.length === 1} />
-      {projects.length > 1 && (
-        <div class="pair">{projects.slice(1).map((p, i) => <Plate entry={p} n={i + 2} />)}</div>
-      )}
-    </Section>
-  )}
-
-  {essays.length > 0 && (
-    <Section id="writing" zh="札记">
-      <div class="hgrp"><h2 class="h2">Writing</h2><p class="aux"><a href="/writing/">All writing</a><a href="/rss.xml">RSS</a></p></div>
-      <Toc entries={essays} />
+  {latest.length > 0 && (
+    <Section id="blog" zh="札记">
+      <div class="hgrp"><h2 class="h2">Blog</h2><p class="aux"><a href="/blog/">All posts</a><a href="/rss.xml">RSS</a></p></div>
+      <Toc entries={latest} />
     </Section>
   )}
 </Base>
