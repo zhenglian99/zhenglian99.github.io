@@ -28,7 +28,6 @@ const latest = (await getPosts()).slice(0, 3);
 const addr = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 // For search engines: the site, this page and the person it is about, from the same data as the page.
-// Never an email: the address is not written out anywhere, metadata included.
 const { home, id } = ld(Astro.site!);
 const now = experience.find((e) => e.group === 'industry' && !e.end);
 const schools = [...new Set((await getCollection('education')).map((e) => e.data.school))];
@@ -56,7 +55,7 @@ const graph = {
       <h1 class="name">Zheng Lian<Seal /></h1>
       <p class="one">{site.tagline}</p>
       <p class="links">
-        <Email fold />
+        <Email />
         <a href={site.github.url} rel="me" data-addr={addr(site.github.url)}>GitHub</a>
         <a href={site.linkedin.url} rel="me" data-addr={addr(site.linkedin.url)}>LinkedIn</a>
       </p>

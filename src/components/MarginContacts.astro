@@ -1,15 +1,23 @@
 ---
-// The contacts in the side margins, from 1100px up (see "margin contacts" and "the brush" in global.css).
-// Base.astro puts them on every page, last in <main>. Each sits at the foot of the window, on the line the margin
-// contents use, with a hairline running down to the window's edge:
+// The contacts in the side margins, from 1100px up (see "margin contacts" and "the inkstone" in global.css).
+// Base.astro puts them on every page, last in <main>, each block on the line the margin contents use:
 //   Left, under the contents: GitHub and LinkedIn, cut as small seals like the name seal. rel="me" tells search
 //   engines and profile sites that those profiles and this site are the same person.
-//   Right, under the reading thread: the email, set vertically (the page's Email pattern, plain text) and carved
-//   along the handle of a hanging brush (bi): the cord and cap above it, the ferrule and head below, and the hairline
-//   runs on from the brush's point. Folded onto two lines, it hangs as a pair of brushes. The drawings
-//   (WenFang.astro) are aria-hidden: screen readers hear the Email's own words.
-// When the page ends they rest on the closing double rule. A few lines in Base.astro keep each clear of the
-// contents above it: the hairline shortens first, then the email folds onto two lines, then it steps aside.
+//   Right, under the reading thread: the email address, set vertically as a signature, with a small seal under it
+//   (an envelope), cut as the seals on the left are and, where both stand still (below), level with the LinkedIn
+//   seal: one mail link.
+// Under the seals lies the inkstone (yan), on the desk: the seals' hairline runs down into its ink. It is drawn out
+// of the flow, at the foot of the seals' sticky block, so seals, line and stone move as one.
+// Both blocks stand where the page's end puts them, their feet level with the closing rule beside the roll, at every
+// scroll position: the stone is always there, the email keeps level with the seals, and the paper scrolls past. The
+// email's hairline runs on down to the window's edge, and stops on the closing rule when the page ends. Where the
+// page gives up its own colours or contrast there is no stone, and both blocks keep to the window's foot instead,
+// their hairlines running down to its edge, until they rest on the closing rule at the page's end. So does a block
+// that would not have room to stand still all the way down the page (in a short window; the email first, and then
+// its seal comes level with the LinkedIn seal only at the page's end); where the seals do, the email does too, so the
+// two seals stay level, and the stone shows only as the page ends.
+// A few lines in Base.astro keep each clear of the contents above it: the hairline shortens first, then the email
+// folds onto two lines, then the block steps aside.
 import Seal from './Seal.astro';
 import Email from './Email.astro';
 import WenFang from './WenFang.astro';
@@ -20,13 +28,12 @@ import { site } from '../data/site';
     <a class="cn-i" href={site.github.url} rel="me" aria-label="GitHub" title="GitHub"><Seal mark="github" /></a>
     <a class="cn-i" href={site.linkedin.url} rel="me" aria-label="LinkedIn" title="LinkedIn"><Seal mark="linkedin" /></a>
     <span class="cn-rule" aria-hidden="true"></span>
+    <WenFang thing="yan" />
   </div>
 </nav>
 <div class="cn cn-r">
-  <div class="cn-s wf-bi">
-    <WenFang thing="ding" />
-    <Email />
-    <WenFang thing="tou" />
+  <div class="cn-s">
+    <Email seal />
     <span class="cn-rule" aria-hidden="true"></span>
   </div>
 </div>

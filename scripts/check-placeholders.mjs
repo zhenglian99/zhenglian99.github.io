@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
-const ALLOW = new Set(['[sic]', '[first_name]', '[last_initial]']); // bracketed text that is real copy
+const ALLOW = new Set(['[sic]']); // bracketed text that is real copy
 // Every string in a value: the structured data search engines read (JSON-LD) is copy too.
 const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
 const found = [];

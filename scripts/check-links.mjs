@@ -3,14 +3,14 @@
 //   - the sitemap lists a page that is missing, marked noindex, or whose canonical address is another page;
 //   - a page that search engines may index is missing from the sitemap;
 //   - a page's structured data (JSON-LD) is not valid JSON;
-//   - the email address appears anywhere: the site only ever shows its pattern (see Email.astro).
+//   - an email address other than the site's own (src/data/site.ts) appears anywhere, or a mail link leads elsewhere.
 // Warns when a published post still shows the site's card instead of its own (npm run cards draws it).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const DIST = 'dist';
 const SITE = readFileSync('astro.config.mjs', 'utf8').match(/site:\s*'([^']+)'/)[1].replace(/\/$/, '');
-const DOMAIN = readFileSync('src/data/site.ts', 'utf8').match(/domain:\s*'([^']+)'/)[1];
+const EMAIL = readFileSync('src/data/site.ts', 'utf8').match(/email:\s*'([^']+)'/)[1];
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
 const files = walk(DIST);
@@ -78,10 +78,14 @@ for (const s of listed) {
 for (const [path, p] of pages)
   if (!p.noindex && !p.redirect && path !== '/404.html' && !listed.includes(path)) problems.push(`sitemap: ${path} can be indexed but is not listed`);
 
-// The email address is never written out: not in a page, its metadata, the feed or the sitemap.
+// The only email address anywhere (a page, its metadata, the feed, the sitemap) is the site's own, and every mail
+// link leads to it. Anything that looks like another address fails, so a stray work or personal one never ships.
 for (const f of files.filter((f) => /\.(html|xml|json|webmanifest|txt)$/.test(f))) {
   const text = readFileSync(f, 'utf8');
-  if (text.includes('@' + DOMAIN) || /mailto:/i.test(text)) problems.push(`${relative(DIST, f)}: an email address is written out`);
+  for (const [a] of text.matchAll(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g))
+    if (a.toLowerCase() !== EMAIL && !/\.(png|jpe?g|webp|avif|svg|gif|woff2?)$/i.test(a)) problems.push(`${relative(DIST, f)}: an email address that is not the site's: ${a}`);
+  for (const [, to] of text.matchAll(/mailto:([^"'?\s>]*)/gi))
+    if (decodeURIComponent(to).toLowerCase() !== EMAIL) problems.push(`${relative(DIST, f)}: a mail link to ${to || 'nobody'}`);
 }
 
 for (const w of warnings) console.warn(`check-links: warning: ${w}`);

@@ -1,12 +1,16 @@
 ---
-// The email address, never written out: the page shows a pattern people can read
-// ("[first_name][last_initial] at cs.stanford.edu") as plain text, not a link. Screen readers hear it in words.
-// `fold` (the title page) puts a <wbr> between the pattern's bracketed parts, so very large text can fold it there
-// rather than run off the screen. It adds no character: the text shown and copied is still the pattern whole.
+// The email address, written out as a mail link. Its two parts are spans that never break inside, with a <wbr>
+// between them, so the address can break only before its "@": on the title page when the text is very large, and
+// in the margin when Base.astro folds it onto two lines (.two, global.css). A <wbr> adds no character, so copying
+// gives the address whole, folded or not. It is aria-hidden because Chrome names the link with a space where it is.
+// `seal` (the right margin, MarginContacts.astro) signs the address with a small seal under it, cut as the GitHub and
+// LinkedIn seals are, with a letter in it (an envelope). It is in the link, as those seals are in theirs, so pointing
+// at it is pointing at the link; it is aria-hidden and holds no text, so the link is heard, and copied, as the address
+// alone. It is drawn out of the line (global.css, "the signature"), so it never changes where the address breaks.
+import Seal from './Seal.astro';
 import { site } from '../data/site';
-interface Props { class?: string; fold?: boolean }
-const { class: cls, fold = false } = Astro.props;
-const { domain, pattern } = site.email;
-const parts = fold ? pattern.shown.split(/(?<=\])(?=\[)/) : [pattern.shown];   // "[first_name]", "[last_initial]"
+interface Props { class?: string; seal?: boolean }
+const { class: cls, seal = false } = Astro.props;
+const [user, host] = site.email.split('@');
 ---
-<span class:list={['em', cls]}><span class="em-p" aria-hidden="true">{parts.map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span> <span class="em-d" aria-hidden="true">at {domain}</span><span class="vh" data-sr={`Email: ${pattern.spoken} at ${domain}`}></span></span>
+<a class:list={['em', cls]} href={`mailto:${site.email}`}><span class="em-p">{user}</span><wbr aria-hidden="true" /><span class="em-d">@{host}</span>{seal && <Seal mark="mail" class="seal em-seal" />}</a>

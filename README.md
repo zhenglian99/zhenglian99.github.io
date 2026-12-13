@@ -5,7 +5,7 @@ Zheng Lian's personal site. It is a static [Astro](https://astro.build) site, an
 The design is 书斋, "Scholar's study": a Western fine-press page with the proportions of a thread-bound Chinese book.
 - **Margins and section marks:** a tall top margin, a double frame rule, and ink fishtail marks with vertical labels on each section, in a brush regular script (Xuandong Kaishu).
 - **The ending:** the page closes as it opened: 卷终 ("end of the volume") and an upturned fishtail stand on the closing double rule. On wide screens the printed border then closes, and the leaf ends as a hanging scroll does: its paper winds round the bottom rod, so only the roll and the two ink knobs show, lying on the desk.
-- **The brush:** on wide screens the email in the right margin is carved along the handle of a hanging brush, the hairline running on from its point. It is still plain text.
+- **The desk:** on wide screens an inkstone lies in the left margin under the GitHub and LinkedIn seals, a brush resting across it and the seals' hairline running down into its ink. In the right margin the email address is set vertically as a signature, with a small envelope seal under it; it is a mail link. In a window tall enough, the seals with the stone and the address with its seal stay in place as the page scrolls, the two seals level. In a short window the address keeps to the window's foot instead, its seal coming level with the LinkedIn seal only at the page's end; in a shorter one still, or beside a long contents list, the seals do too, and the stone shows only as the page ends.
 - **Color:** a five-tone ink scale taken from the favicon, with cinnabar kept for seals, margin notes and the links you point at (links are ink, underlined in grey).
 
 ## Run it
@@ -25,7 +25,7 @@ npm run check     # types and content schemas
 | What | File |
 |---|---|
 | Name, tagline, role, links, the search description | `src/data/site.ts` |
-| Contacts (in the side margins from 1100px, on the title page below that) | `src/components/MarginContacts.astro`, links from `site.ts` |
+| Contacts (in the side margins from 1100px, on the title page below that) | `src/components/MarginContacts.astro`, with `Email.astro`, `Seal.astro` and the inkstone in `WenFang.astro`; links from `site.ts` |
 | About text | `src/data/about.md` |
 | Experience ledgers | `src/data/experience.yaml` |
 | Education (one row per degree) | `src/data/education.yaml` |
@@ -72,7 +72,7 @@ It needs Playwright for Python (`pip install playwright && python3 -m playwright
 
 A search for the name should find this site and know it is the same person as the GitHub and LinkedIn profiles:
 - **Description:** `description` in `site.ts` is the snippet under the site's name in search results, and the text of a shared link. Keep it one sentence of about 150 characters, with facts the page shows. `/blog/` and the RSS feed use `blog.description`.
-- **Structured data:** the home page tells search engines, in schema.org JSON-LD, about the site and the person: name, portrait, job and employer (the current industry row in `experience.yaml`), school (`education.yaml`), and the GitHub and LinkedIn profiles. Each post says it is a BlogPosting by that person, with its dates and tags. None of it has the email address.
+- **Structured data:** the home page tells search engines, in schema.org JSON-LD, about the site and the person: name, portrait, job and employer (the current industry row in `experience.yaml`), school (`education.yaml`), and the GitHub and LinkedIn profiles. Each post says it is a BlogPosting by that person, with its dates and tags.
 - **Profiles:** the GitHub and LinkedIn links carry `rel="me"`. Put this site's address in the website field of both profiles, so the link runs both ways.
 - **Sitemap:** `/sitemap-index.xml` lists the pages search engines may index, and dates each post by `updated`, or else `date`. `/blog/` joins it with the first published post.
 
@@ -82,7 +82,7 @@ A search for the name should find this site and know it is the same person as th
 
 - **`scripts/check-placeholders.mjs`** lists copy still in [square brackets], structured data included. Locally it only warns. In GitHub Actions it stops the deploy, so placeholders never go live. Set `ALLOW_PLACEHOLDERS=1` to override.
 - **`scripts/check-glyphs.mjs`** fails if a page uses a Chinese character that is missing from the subset font.
-- **`scripts/check-links.mjs`** fails on a link, picture, `#fragment` or preview card that leads nowhere; on a sitemap that lists a page marked noindex, or leaves out one search engines may index; on structured data that is not valid JSON; and on the email address written out anywhere. It warns when a published post has no card of its own.
+- **`scripts/check-links.mjs`** fails on a link, picture, `#fragment` or preview card that leads nowhere; on a sitemap that lists a page marked noindex, or leaves out one search engines may index; on structured data that is not valid JSON; and on any email address other than the site's own, or a mail link to one. It warns when a published post has no card of its own.
 
 ## Fonts
 
@@ -100,10 +100,9 @@ python3 scripts/subset_fonts.py --zh XuandongKaishu.ttf
 
 ## Email address
 
-The address never appears in the page, so address harvesters can't pick it up:
-- **What visitors see:** "[first_name][last_initial] at cs.stanford.edu", as plain text (not a link). Screen readers hear "first name and last initial at cs.stanford.edu".
-- **Where it lives:** `src/data/site.ts` holds that pattern and the domain only; the real address is no longer kept in the source. `src/components/Email.astro` sets it.
-- **Metadata too:** the structured data, the feed and the sitemap leave it out as well; `scripts/check-links.mjs` stops the build if an address at that domain is ever written out.
+- **Where it lives:** `email` in `src/data/site.ts`. `src/components/Email.astro` sets it as a mail link, on the title page and, on wide screens, in the right margin.
+- **Folding:** the address can break only before its "@", so in a short window the margin folds it onto two lines there. Copying it gives the address whole, and screen readers hear it once.
+- **The only address:** `scripts/check-links.mjs` stops the build if any other email address, or a mail link to one, appears in a page, the feed or the sitemap. The structured data and the feed leave the address out.
 
 ## Deploy
 

@@ -32,7 +32,7 @@ export async function GET(context: APIContext) {
         link: link.href,
         categories: e.data.tags,
         content: absolute(html, link),
-        // The author by name; RSS's own <author> field would want an email address, which the site never gives.
+        // The author by name; RSS's own <author> field would want an email address, which the feed leaves out.
         customData: `<dc:creator>${site.name}</dc:creator>`,
       };
     }),

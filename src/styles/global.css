@@ -114,9 +114,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 /* On a short page the leaf still reaches the bottom of the window, so its closing rule sits at the foot. */
 body { display: flex; flex-direction: column; }
 body > .wrap { flex: 1 0 auto; width: 100%; }
-.em-p { font: .82em var(--mono); letter-spacing: -.02em; white-space: nowrap; }
-.em-d { white-space: nowrap; }  /* so a narrow screen breaks the address before "at", not after it */
-.em .vh::before { content: attr(data-sr); }   /* the spoken address, kept out of the text so copying gives only the pattern */
+.em-p, .em-d { white-space: nowrap; }   /* the address breaks only before its "@" (Email.astro) */
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .lab { margin: 0; font: 500 12px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--i70); }
 
@@ -167,8 +165,6 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 .one { margin: 0; font: italic 400 clamp(24px, 2.6vw, 32px)/1.3 var(--serif); color: var(--ink); }
 .links { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 19px; }
 .links .em, .links a { display: inline-block; padding: 10px 0; overflow-wrap: anywhere; }
-.links .em-p { white-space: normal; }   /* very large text folds the pattern at its <wbr> (Email.astro, `fold`) rather
-   than running off the screen; at the page's own size the pattern is far shorter than the line and never breaks */
 
 /* about */
 .cols { display: flex; flex-wrap: wrap; gap: 32px clamp(40px, 5vw, 72px); align-items: flex-start; }
@@ -331,10 +327,12 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
   .mg-r { left: calc(100% + var(--gut) + 7px + var(--gap)); }
   .mg-in { position: sticky; top: 30px; }
   /* A long list (a post with many headings, a short window) scrolls inside itself rather than run off the window, and
-     leaves room for the contacts below it; the padding keeps the fishtail inside its scroll box. */
+     leaves room for the contacts below it; the padding keeps the fishtail inside its scroll box. Where the seals stand
+     still (margin contacts, below), Base.astro shortens it by --mg-dy, as far as its column starts below its sticky
+     top, so that at the page's top, before it sticks, it ends no lower than it does stuck. */
   .mg-l .mg-in {
     --fx: calc(var(--gap) / 2 + 6px);
-    max-height: calc(100vh - 37px - var(--foot) - var(--cn-h, 0px)); overflow-y: auto;   /* 30px sticky top, 7px closing rule */
+    max-height: calc(100vh - 37px - var(--foot) - var(--cn-h, 0px) - var(--mg-dy, 0px)); overflow-y: auto;   /* 30px sticky top, 7px closing rule */
     overscroll-behavior: contain; scrollbar-width: none;
     padding-right: var(--fx); margin-right: calc(-1 * var(--fx));
     /* and the focus ring inside it too, on the left and under the last link: the same padding, given back by the margin */
@@ -353,7 +351,12 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
   .mg-l li a[aria-current]::after { opacity: 1; }
   .mg-l .mg-back { display: inline-block; margin-top: 14px; padding: 6px 0; font: 15px var(--serif); color: var(--i70); }
   .mg-r .mg-in { padding-top: 34px; }
-  .thr { position: relative; width: 1px; height: clamp(80px, min(max(150px, 24vh), 100vh - var(--foot) - var(--cn-h, 0px) - 105px), 236px); margin: 0 0 14px; background: color-mix(in srgb, var(--i52) 45%, transparent); }
+  /* The thread shortens in a short window, to 80px at least; and where the email stands still (margin contacts, below)
+     but would not otherwise have room under it all the way down the page, by as much more as it needs, down to the same
+     80px (Base.astro, --thr-cut), so that the email keeps level with the seals. At full size that happens only in a
+     window under about 640px tall, by at most about 25px on the title page and 55px on a post (whose minutes left stand
+     under the thread); under text zoom it can be more. */
+  .thr { position: relative; width: 1px; height: clamp(80px, min(max(150px, 24vh), 100vh - var(--foot) - var(--cn-h, 0px) - 105px) - var(--thr-cut, 0px), 236px); margin: 0 0 14px; background: color-mix(in srgb, var(--i52) 45%, transparent); }
   .thr[hidden], .mg-r .lab[hidden] { display: none; }
   .thr b { position: absolute; left: -.5px; top: 0; width: 2px; height: calc(var(--p, 0) * 100%); background: var(--ink); font-weight: 400; }   /* no text, but Safari would fetch the semibold for a bold box */
   .thr i { position: absolute; left: 0; width: 6px; height: 1px; background: var(--i52); }
@@ -385,11 +388,13 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 @media print { .mg { display: none; } }
 
 /* Margin contacts (MarginContacts.astro), from 1100px up: two columns placed exactly as the margin contents, each with
-   one block that sticks to the foot of the window and rests on the closing double rule when the page ends.
-   Left, centred on the contents' right edge: GitHub and LinkedIn as small seals. Right, on the reading thread's line:
-   the email, set vertically. Each stands on a hairline (the thread's own tone) running down to the window's edge.
-   A few lines in Base.astro shorten the hairline, fold the email onto two lines, or fade a block that would run into
-   the contents above it. Narrower windows have no margins: there the title page carries the same three links. */
+   one block that sticks to the foot of the window and rests on the closing double rule when the page ends (where the
+   page keeps its own colours and contrast, both blocks stand on that rule's height all the time instead: "standing
+   still", below). Left, centred on the contents' right edge: GitHub and LinkedIn as small seals. Right, on the reading
+   thread's line: the email, set vertically. Each stands on a hairline (the thread's own tone) running down to the
+   window's edge. A few lines in Base.astro shorten the hairline, fold the email onto two lines, or fade a block that
+   would run into the contents above it. Narrower windows have no margins: there the title page carries the same
+   three links. */
 .cn { display: none; }
 @media (width >= 1100px) {
   .cn {
@@ -407,10 +412,13 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
   .cn-i { display: block; padding: 4px; margin: 0 -4px; }
   .cn-i + .cn-i { margin-top: 4px; }
   .cn-i .seal { display: block; width: 20px; height: 20px; }
-  .cn-i:hover .seal { filter: brightness(.86); }
-  .cn-r .em { display: block; writing-mode: vertical-rl; padding: 7px 4px; margin: 0 -4px; color: var(--i70); font: 400 11.5px/16px var(--mono); letter-spacing: .04em; }
-  .cn-r .em .em-p, .cn-r .em .em-d { font: inherit; letter-spacing: inherit; }
-  .cn-s.two .em-d { display: block; }   /* folded: "at cs.stanford.edu" becomes a second line */
+  .cn-i:is(:hover, :focus-visible) .seal { filter: brightness(.86); }
+  .cn-r .em { display: block; writing-mode: vertical-rl; padding: 7px 4px; margin: 0 -4px; color: var(--i70); font: 400 11.5px/16px var(--mono); letter-spacing: .04em; text-decoration: none; }
+  .cn-r .em:hover { color: var(--red); }
+  /* folded: the line is cut to the longer part, so it breaks at the <wbr> before the "@" (Email.astro), the one place
+     it can break, and "@cs.stanford.edu" runs on as a second line to the left, on the thread's line; the address stays
+     one line of text, to select and copy whole */
+  .cn-r .cn-s.two .em { inline-size: min-content; }
   .cn-rule { flex: none; width: 1px; height: var(--rh); margin-top: 12px; background: color-mix(in srgb, var(--i52) 45%, transparent); }
   .cn-r .cn-rule { margin-left: 7.5px; }
   .cn-s:has(a:hover) .cn-rule { background: var(--red); }
@@ -418,56 +426,240 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
 @media (width >= 1100px) and (prefers-reduced-motion: no-preference) {
   .cn-s { transition: opacity .25s, visibility .25s; }
 }
+/* Standing still: from 1100px up, where the page keeps its own colours and contrast (where the inkstone is drawn, below),
+   both blocks stand not at the window's foot but where the page's end sets them down, on the closing rule's height
+   (--foot and the rule's 7px up), at every scroll position. So the seals and the stone on the left and the email on
+   the right keep still, their feet level, while the paper scrolls past, and when the page ends the roll comes up
+   beside them and nothing moves. Each hairline keeps the length it ends with on the plain look. The email's runs on
+   below its block (::after, out of the flow) as the thread going on off the paper, down to the window's foot; its
+   column clips it at the closing rule (overflow-y: clip makes no scroll container, so the block still sticks), so as
+   the page ends it stops on the rule. The few lines in Base.astro make that height exact, to the fraction of a pixel,
+   and count the room above each block from where it stands. A block that would not have room there all the way down
+   the page (in a short window) keeps to the window's foot instead, as on the plain look (.low): its hairline runs
+   down to the window's edge, shortens as the page ends, and the block rides up onto the closing rule. */
+@media (width >= 1100px) and (forced-colors: none) and (not (prefers-contrast: more)) {
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    .cn-s { bottom: calc(var(--foot) + 7px); }
+    .cn-rule { height: max(24px, var(--rh) - var(--foot) - 7px); }
+    .cn-s.low { bottom: 0; }
+    .cn-s.low .cn-rule { height: var(--rh); }
+    .cn-r { overflow-y: clip; }
+    .cn-r .cn-rule { position: relative; }
+    .cn-r .cn-rule::after { content: ''; position: absolute; top: 100%; left: 0; width: 1px; height: calc(var(--foot) + 8px); background: inherit; }   /* a pixel spare: a page can end between pixels */
+  }
+}
+/* 款 The signature (Email.astro, `seal`; MarginContacts.astro), from 1100px up, where the page keeps its own colours
+   and contrast: the address is signed down the right margin as a painter signs a scroll (落款), and under it stands a
+   small seal cut as the GitHub and LinkedIn seals are (the cinnabar block, here an envelope in ivory), its foot level
+   with the LinkedIn seal's across the page (all the way down where both stand still, above; else as the page ends),
+   so the two margins end alike, each in a seal over its hairline. Thread, address, seal and hairline keep one line.
+   Address and seal are one link: pointing at it, or reaching it with the keyboard, turns the address cinnabar,
+   deepens the seal's block as the left seals deepen (its ivory kept clean) and reddens the hairline under it.
+   The address is set in the text face's italic, the voice the page gives to names, at 15px in the running text's ink,
+   with no tracking, as the italic is set everywhere else. Seal and all, the block is no taller than the plain address
+   (as above), unfolded or folded, so it folds and steps aside (Base.astro) no more often. Its lengths are in --u, a
+   pixel at its own 15px, which grows with it under text zoom; the seal is 20px, as the left seals are, and under text
+   zoom grows a little with the address (up to 26px), its foot kept level with theirs.
+   Its line sits 1.5px right of the thread's, where the sideways letters' bodies centre on it (their descenders reach
+   further left than their ascenders right). Folded (Base.astro, .two), the address is signed in two lines 15px apart,
+   right to left, both starting at the top, centred over the seal. Where the margin is too narrow for the pair to stand
+   centred with its focus ring 3px off the frame (below about 1295px wide), the pair moves right by half a line, so the
+   second and longer line stands on the thread, over the seal; and further right only if the text is very large.
+   Where the page gives up its own colours or contrast (or the browser cannot mix colours: where the stone is not drawn)
+   the seal is left out and the address stands plain, as above; with more contrast, in the darkest ink. */
+.em-seal { display: none; }
+@media (width >= 1100px) and (prefers-contrast: more) { .cn-r .em { color: var(--ink); } }
+@media (width >= 1100px) and (forced-colors: none) and (not (prefers-contrast: more)) {
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    .cn-r .em {
+      --u: calc(1em / 15);
+      --sz: clamp(20px, min(14px + 6 * var(--u), 2 * var(--gap) - 17px), 26px);   /* the seal: 20px, and under text
+         zoom 6px more for every 15px more of text, up to 26px; centred on the thread, at most 2 x (gap - 8.5px) wide,
+         so its edge keeps 9px off the frame, as the link's own edge does where the frame pushes it right (--ring) */
+      --hw: calc(11.5 * var(--u));   /* half its width: a line of 15, and 4 each side */
+      --ring: calc(var(--hw) + 8.5px - var(--gap));   /* the least --x that keeps the ring, 5px outside it, 3px off the
+                                                         frame (and 1px for its rounding) */
+      --x: max(calc(1.5 * var(--u)), var(--ring));   /* its line from the thread's */
+      --em-seal: var(--seal);
+      position: relative;
+      padding: calc(4 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u) + var(--sz) + 4px);   /* under the last letter: 8, the seal, 4 */
+      margin: 0 0 0 calc(8px - var(--hw) + var(--x));   /* the thread's line is 8px into the block */
+      font: italic 400 15px/1 var(--serif); letter-spacing: 0;
+      color: var(--i86);
+    }
+    /* Firefox can size the block as if the sideways address broke into more lines than it does (the more so for the
+       seal's room under it), which under very large text runs past the window's edge: no wider than its column (the
+       address itself is laid out as before) */
+    .cn-r .cn-s { max-width: 100%; }
+    /* folded: two lines of 15, centred on the seal, or (no room for that) moved half a line right */
+    .cn-r .cn-s.two .em {
+      --hw: calc(19 * var(--u));
+      --x: max(calc(1.5 * var(--u) + clamp(0px, (var(--ring) - 1.5 * var(--u)) * 1000, 7.5 * var(--u))), var(--ring));
+    }
+    /* the seal's foot 4px up from the link's, 16px over the hairline, as the LinkedIn seal's is; a click on it lands on
+       the link; unselectable, or Firefox would copy a line break for it after the address */
+    .cn-r .em-seal { display: block; position: absolute; left: calc(var(--hw) - var(--x) - var(--sz) / 2); bottom: 4px; width: var(--sz); height: var(--sz);
+      pointer-events: none; -webkit-user-select: none; user-select: none; }
+    .cn-r .em:is(:hover, :focus-visible) { color: var(--red); }
+    .cn-r .em:is(:hover, :focus-visible) .em-seal { --seal: color-mix(in srgb, var(--em-seal) 86%, #000); }   /* as brightness(.86) deepens a left seal */
+    .cn-r .cn-s:has(.em:focus-visible) .cn-rule { background: var(--red); }   /* as the left seals' line does */
+  }
+}
+
 /* On the title page the same links show only where there are no margins to hold them. */
 @media (width >= 1100px) { .links { display: none; } }
 @media print { .cn { display: none; } }
 
-/* 笔 The brush (WenFang.astro), from 1100px up: the email in the right margin is carved along a brush's handle
-   (笔杆刻字), with the cord and the cap above the handle, the ferrule and the head below, and the hairline runs on from
-   its inked point. Folded onto two lines, the email hangs as a pair of brushes, one line on each.
-   Drawn as a woodblock vignette: 1px contours in 淡 (--wf-line), one pale tone (--wf-tone), flat ink (--wf-ink), the
-   fittings in the contours' grey. The handle is the email's own box, so the address stays plain text to read, select
-   and copy; the drawings are aria-hidden. The brush's two ends are in the flow, so the few lines in Base.astro
-   measure them as they are. The brush is sized in --u, a pixel at the address's own 11.5px that grows with it, so
-   with the browser's text-only zoom the handle widens with its letters; where even the folded pair would not fit
-   the window at the page's end, those lines take the class wf-bi away and the address is set plain.
-   Only where the page keeps its own colours and contrast, and in windows at least 600px tall (shorter, the brush
-   would barely fit, and without scripts its cap could rise past the window's top): elsewhere, and in browsers that
-   cannot say, the email is the plain address on its hairline. */
+/* 砚 The inkstone (WenFang.astro, 'yan'; MarginContacts.astro), from 1100px up: the fourth of the study's four treasures
+   (文房四宝: the brush, the ink, the paper, the stone). It lies on the desk where the page ends, left of the roll's
+   left knob, its far rim level with the closing rule, and the seals' hairline comes down into its ink: pointing at a
+   seal, or reaching one with the keyboard, reddens the line and drops cinnabar into the ink where the line meets it
+   (朱墨). A brush rests across it, its point in the ink: the group y-brush, with its own block ("the brush on the
+   stone", below).
+   The stone is drawn as 界画 draws things, the front face true and the top receding up and to the right, lit from the
+   upper left as the knobs are, in flat tones only: a hewn slab whose sides break into facets (a natural edge, 随形),
+   a broad rim with a fleck of grain, a worn field sunk a little and paler, wet where it runs into the sea (墨池) at
+   the far end, deep ink there with the window's light on it, and a flat shadow on the desk. Its colours are the
+   favicon's ink warmed with a little cinnabar (端石's purple), lifted toward the paper for the lit faces; plain hex,
+   as the knobs' paints, a tone lighter at night so it stands off the dark desk. The ink stays ink.
+   It lies there at every scroll position, not only where the page ends: the desk stays and the paper scrolls past.
+   It is drawn at the foot of the seals' sticky block, on their axis, out of the flow, and that block stands not at the
+   window's foot but where the page's end sets it down ("standing still", above), so seals, line and stone keep still
+   together, and when the page ends the roll comes up beside them and nothing moves. The hairline between seals and
+   stone keeps the length it ends with on the plain look. Where the contents above leave the seals no room (Base.astro),
+   the seals and their line step aside and the stone stays (.off), and only where the contents would reach the stone
+   itself does it step aside too (.ys-off). In a window too short for the seals to stand still (.low) they keep to the
+   window's foot, where the stone would hang below the window's edge: there it shows only once the closing rule comes
+   up, and rides in with the paper (.ys-off until then).
+   Its size is in --yu, a pixel at 1440px wide and up, down to .72 of one at 1100, so it keeps clear of the knob and
+   the leaf's edge in the narrowest margins. Hidden where the contacts are plain (forced colours, more contrast) and on
+   paper: there the seals keep to the window's foot again, their hairline running down to its edge. */
 :root {
-  --wf-line: var(--i52);
-  --wf-tone: color-mix(in srgb, var(--i52) 14%, transparent);
-  --wf-ink: var(--ink);
+  --ys-s1: #302731; --ys-s2: #3a313a; --ys-s3: #443b43; --ys-s4: #5b5358;   /* the sides, by the light */
+  --ys-bv1: #3a313a; --ys-bv2: #4f474d; --ys-bv3: #6b6366;   /* the worn arris */
+  --ys-t0: #4f474d;                     /* the rim */
+  --ys-fd: #6b6366; --ys-wl: #8a8382;   /* the field, and its far wall in the light */
+  --ys-wet: #443b43; --ys-wl2: #5b5358; /* the field wet with ink; the sea's far wall */
+  --ys-ink: #11161f;                    /* the ink: the favicon's, deeper */
+  --ys-gl: #f4eee2;                     /* the window's light on it, paper by day and night */
+  --ys-gr: #9c9492;                     /* grain */
+  --ys-sh: rgb(28 37 51 / .14);         /* its shadow on the desk */
+  /* by night (these take over below) */
+  --ys-s1-dk: #3a313a; --ys-s2-dk: #443b43; --ys-s3-dk: #4f474d; --ys-s4-dk: #6b6366;
+  --ys-bv1-dk: #443b43; --ys-bv2-dk: #5b5358; --ys-bv3-dk: #7a7374;
+  --ys-t0-dk: #5b5358; --ys-fd-dk: #6b6366; --ys-wl-dk: #8a8382; --ys-wet-dk: #443b43; --ys-wl2-dk: #5b5358;
+  --ys-ink-dk: #0b0e14; --ys-sh-dk: rgb(0 0 0 / .3);
 }
-@supports (color: light-dark(#000, #fff)) {   /* at night the hair takes more tone, the ink a duller ivory */
-  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --wf-tone: color-mix(in srgb, var(--i52) 26%, transparent); --wf-ink: var(--i86); } }
-  :root[data-theme='dark'] { --wf-tone: color-mix(in srgb, var(--i52) 26%, transparent); --wf-ink: var(--i86); }
+@supports (color: light-dark(#000, #fff)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --ys-s1: var(--ys-s1-dk); --ys-s2: var(--ys-s2-dk); --ys-s3: var(--ys-s3-dk); --ys-s4: var(--ys-s4-dk);
+      --ys-bv1: var(--ys-bv1-dk); --ys-bv2: var(--ys-bv2-dk); --ys-bv3: var(--ys-bv3-dk); --ys-t0: var(--ys-t0-dk);
+      --ys-fd: var(--ys-fd-dk); --ys-wl: var(--ys-wl-dk); --ys-wet: var(--ys-wet-dk); --ys-wl2: var(--ys-wl2-dk);
+      --ys-ink: var(--ys-ink-dk); --ys-sh: var(--ys-sh-dk);
+    }
+  }
+  :root[data-theme='dark'] {
+    --ys-s1: var(--ys-s1-dk); --ys-s2: var(--ys-s2-dk); --ys-s3: var(--ys-s3-dk); --ys-s4: var(--ys-s4-dk);
+    --ys-bv1: var(--ys-bv1-dk); --ys-bv2: var(--ys-bv2-dk); --ys-bv3: var(--ys-bv3-dk); --ys-t0: var(--ys-t0-dk);
+    --ys-fd: var(--ys-fd-dk); --ys-wl: var(--ys-wl-dk); --ys-wet: var(--ys-wet-dk); --ys-wl2: var(--ys-wl2-dk);
+    --ys-ink: var(--ys-ink-dk); --ys-sh: var(--ys-sh-dk);
+  }
 }
-.wf { display: none; }
-@media (width >= 1100px) and (height >= 600px) and (forced-colors: none) and (not (prefers-contrast: more)) {
+.wf-yan { display: none; }
+@media (width >= 1100px) and (forced-colors: none) and (not (prefers-contrast: more)) {
   @supports (color: color-mix(in srgb, red 50%, blue)) {
-    .wf .ln { fill: none; stroke: var(--wf-line); stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; }
-    .wf .tn { fill: var(--wf-tone); }
-    .wf .mo { fill: var(--wf-ink); }
-    .wf .fit { fill: var(--wf-line); }
-    .wf .cd { stroke-width: .9px; }    /* the cord */
-    .wf .hr { stroke-width: .5px; }    /* the one hair line */
-    .wf .nd { stroke-width: .8px; }    /* the bamboo node */
-    /* the handle (21px, its contours on whole pixels) centred on the reading thread's line; the line of text 2px off
-       its left contour, which centres the sideways letters' ink (they sit low in their line) */
-    .cn-r .cn-s.wf-bi { --u: calc(1em / 11.5); font-size: 11.5px; margin-left: calc(-10 * var(--u)); }   /* every child is at 11.5px too */
-    .wf-bi > .wf { display: block; flex: none; overflow: visible; width: calc(25 * var(--u)); margin-left: calc(-2 * var(--u)); }
-    .wf-bi > .wf-ding { height: calc(16 * var(--u)); }
-    .wf-bi > .wf-tou { position: relative; z-index: 1; height: calc(48 * var(--u)); margin-bottom: calc(-12 * var(--u)); }   /* its point is drawn over the hairline's first 12px */
-    .wf-bi:not(.two) .b2 { display: none; }
-    .cn-r .wf-bi .em, .cn-r .wf-bi.two .em-p, .cn-r .wf-bi.two .em-d {
-      width: calc(21 * var(--u)); padding: calc(3 * var(--u)) 0 calc(5 * var(--u)) calc(2 * var(--u));
-      border: solid var(--wf-line); border-width: 0 1px; background: var(--wf-tone); }
-    .cn-r .wf-bi .em { margin: 0; line-height: 17px; }
-    .cn-r .wf-bi.two .em { width: auto; padding: 0; border: 0; background: none; }
-    .cn-r .wf-bi.two .em-p { display: block; }
-    .cn-r .wf-bi.two .em-d { margin-block-start: calc(6 * var(--u)); }   /* vertical-rl: the second line's brush, 6px to the left of the first */
-    .cn-r .wf-bi .cn-rule { margin: 0 0 0 calc(10 * var(--u)); min-height: calc(24 * var(--u)); }   /* the point always keeps half of it */
+    /* the drawing's box is -138 -8 157 62 (its viewBox), in --yu, about the anchor: the seals' axis at the block's foot */
+    .cn-l .wf-yan {
+      --yu: clamp(.72px, .72px + (100vw - 1100px) * .00085, 1px);
+      display: block; position: absolute; overflow: visible; pointer-events: none;
+      left: calc(50% - 138 * var(--yu)); top: calc(100% - 8 * var(--yu)); width: calc(157 * var(--yu)); height: calc(62 * var(--yu));
+    }
+    /* no room for the seals: they and their line step aside, with the line's end in the ink; the stone stays (and the
+       empty block lets the pointer through to the contents it would otherwise cover) */
+    .cn-l .cn-s.off { opacity: 1; visibility: visible; pointer-events: none; }
+    .cn-l .cn-s.off > :not(.wf-yan), .cn-l .cn-s.off .wf-yan :is(.hl, .rp, .dp), .cn-l .cn-s.ys-off .wf-yan { opacity: 0; visibility: hidden; }
+    .wf-yan .y-sh { fill: var(--ys-sh); }
+    .wf-yan .s1 { fill: var(--ys-s1); } .wf-yan .s2 { fill: var(--ys-s2); } .wf-yan .s3 { fill: var(--ys-s3); } .wf-yan .s4 { fill: var(--ys-s4); }
+    .wf-yan .bv1 { fill: var(--ys-bv1); } .wf-yan .bv2 { fill: var(--ys-bv2); } .wf-yan .bv3 { fill: var(--ys-bv3); }
+    .wf-yan .t0 { fill: var(--ys-t0); }
+    .wf-yan .fd { fill: var(--ys-fd); } .wf-yan .wl { fill: var(--ys-wl); }
+    .wf-yan .wet { fill: var(--ys-wet); } .wf-yan .wl2 { fill: var(--ys-wl2); }
+    .wf-yan .ink { fill: var(--ys-ink); }
+    .wf-yan .gl { fill: none; stroke: var(--ys-gl); stroke-opacity: .7; stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; }
+    .wf-yan .gr { fill: none; stroke: var(--ys-gr); stroke-width: 1px; stroke-linecap: round; }
+    .wf-yan .hl { fill: none; stroke: color-mix(in srgb, var(--i52) 45%, transparent); stroke-width: 1px; }   /* the seals' hairline, run on */
+    .wf-yan .rp { fill: none; stroke: var(--ys-wl2); stroke-width: .8px; }   /* rings where it meets the ink */
+    .wf-yan .dp { fill: none; }
+    /* the dip: a seal pointed at or focused reddens the line, the rings, and a drop in the ink */
+    .cn-l:has(.cn-i:hover, .cn-i:focus-visible) .wf-yan .hl { stroke: var(--red); }
+    .cn-l:has(.cn-i:hover, .cn-i:focus-visible) .wf-yan .rp { stroke: var(--seal); }
+    .cn-l:has(.cn-i:hover, .cn-i:focus-visible) .wf-yan .dp { fill: var(--seal); }
+    .cn-l .cn-s:has(.cn-i:focus-visible) .cn-rule { background: var(--red); }
+  }
+}
+@media (width >= 1100px) and (prefers-reduced-motion: no-preference) {
+  .wf-yan .hl, .wf-yan .rp { transition: stroke .2s, opacity .25s, visibility .25s; }
+  .wf-yan .dp { transition: fill .2s, opacity .25s, visibility .25s; }
+  .cn-l .cn-s > * { transition: opacity .25s, visibility .25s; }   /* the seals or the stone stepping aside, as a block does */
+}
+
+/* 笔 The brush on the stone (WenFang.astro, 'yan': the group y-brush, its classes yb-*, its tones --yb-*): a goat-hair
+   brush (羊毫) laid across the stone, its cane resting on the far-left rim, its point dipped just over the lip into the
+   sea's ink. Painted as the stone is, in flat tones lit from the upper left and without contours: a bamboo cane, its
+   straw knocked back so it sits quietly on the dark stone (lit along its top, in shade below), with one node; a horn
+   cap and a horn ferrule (斗); and a cream head, a quarter of the brush's length, that leaves the ferrule a hair
+   narrower than its mouth, swells in one long S to its fullest two fifths along (the belly, under twice the cane) and
+   draws out to a fine point, as a bamboo shoot does (笋尖). The ink has been taken up the last two fifths to one smooth
+   edge, with the window's light along the wet point's top; the inked point shows dark on the field before it reaches
+   the sea. A shadow lies under it on the stone, close under the head, which rests at the lip, and further out under
+   the cane, which the rim holds above the sunk field; past the rim the cane runs 11 units out over the desk, where its
+   shadow would fall far below, so none is drawn.
+   In the stone's units (--yu) and inside its box; a script drew the paths (keep the numbers). Every tone has its
+   night counterpart (-dk), which takes over by the system's scheme or the theme toggle, both ways. By night the cap,
+   out over the dark desk, is lifted so it still shows (it has its own tones, --yb-cap*); the ferrule, on the stone,
+   stays dark horn. The group and this block are the whole brush: they move, or come out, together. */
+:root {
+  --yb-sh: rgb(14 10 16 / .34); --yb-cane: #b39a68; --yb-cane-hi: #d2bf93; --yb-cane-lo: #947c4e; --yb-node: #86703f;
+  --yb-node-hi: #dccb9f; --yb-horn: #3b2c25; --yb-horn-hi: #6a5648; --yb-cap: #3b2c25; --yb-cap-hi: #6a5648;
+  --yb-hair-lo: #cfc1a1; --yb-hair: #eee5d0; --yb-hair-hi: #f8f3e7; --yb-strand: #cdbf9f; --yb-ink: var(--ys-ink);
+  --yb-sheen: rgb(244 238 226 / .5);
+  /* by night (these take over below) */
+  --yb-sh-dk: rgb(0 0 0 / .4); --yb-cane-dk: #ad915f; --yb-cane-hi-dk: #cdb285; --yb-cane-lo-dk: #8e7348;
+  --yb-node-dk: #7a6038; --yb-node-hi-dk: #d2bc8f; --yb-horn-dk: #4a382f; --yb-horn-hi-dk: #6a5648;
+  --yb-cap-dk: #6a5444; --yb-cap-hi-dk: #8f7864; --yb-hair-lo-dk: #bfb193; --yb-hair-dk: #e2d8c2;
+  --yb-hair-hi-dk: #eee7d6; --yb-strand-dk: #bdaf91; --yb-sheen-dk: rgb(244 238 226 / .42);
+}
+@supports (color: light-dark(#000, #fff)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --yb-sh: var(--yb-sh-dk); --yb-cane: var(--yb-cane-dk); --yb-cane-hi: var(--yb-cane-hi-dk);
+      --yb-cane-lo: var(--yb-cane-lo-dk); --yb-node: var(--yb-node-dk); --yb-node-hi: var(--yb-node-hi-dk);
+      --yb-horn: var(--yb-horn-dk); --yb-horn-hi: var(--yb-horn-hi-dk); --yb-cap: var(--yb-cap-dk);
+      --yb-cap-hi: var(--yb-cap-hi-dk); --yb-hair-lo: var(--yb-hair-lo-dk); --yb-hair: var(--yb-hair-dk);
+      --yb-hair-hi: var(--yb-hair-hi-dk); --yb-strand: var(--yb-strand-dk); --yb-sheen: var(--yb-sheen-dk);
+    }
+  }
+  :root[data-theme='dark'] {
+    --yb-sh: var(--yb-sh-dk); --yb-cane: var(--yb-cane-dk); --yb-cane-hi: var(--yb-cane-hi-dk);
+    --yb-cane-lo: var(--yb-cane-lo-dk); --yb-node: var(--yb-node-dk); --yb-node-hi: var(--yb-node-hi-dk);
+    --yb-horn: var(--yb-horn-dk); --yb-horn-hi: var(--yb-horn-hi-dk); --yb-cap: var(--yb-cap-dk);
+    --yb-cap-hi: var(--yb-cap-hi-dk); --yb-hair-lo: var(--yb-hair-lo-dk); --yb-hair: var(--yb-hair-dk);
+    --yb-hair-hi: var(--yb-hair-hi-dk); --yb-strand: var(--yb-strand-dk); --yb-sheen: var(--yb-sheen-dk);
+  }
+}
+@media (width >= 1100px) and (forced-colors: none) and (not (prefers-contrast: more)) {
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    .wf-yan .yb-sh { fill: var(--yb-sh); } .wf-yan .yb-cane { fill: var(--yb-cane); }
+    .wf-yan .yb-cane-hi { fill: var(--yb-cane-hi); } .wf-yan .yb-cane-lo { fill: var(--yb-cane-lo); }
+    .wf-yan .yb-node { fill: var(--yb-node); } .wf-yan .yb-node-hi { fill: var(--yb-node-hi); }
+    .wf-yan .yb-horn { fill: var(--yb-horn); } .wf-yan .yb-horn-hi { fill: var(--yb-horn-hi); }
+    .wf-yan .yb-cap { fill: var(--yb-cap); } .wf-yan .yb-cap-hi { fill: var(--yb-cap-hi); }
+    .wf-yan .yb-hair-lo { fill: var(--yb-hair-lo); } .wf-yan .yb-hair { fill: var(--yb-hair); }
+    .wf-yan .yb-hair-hi { fill: var(--yb-hair-hi); }
+    .wf-yan .yb-strand { stroke: var(--yb-strand); stroke-width: .35px; } .wf-yan .yb-ink { fill: var(--yb-ink); }
+    .wf-yan .yb-sheen { stroke: var(--yb-sheen); stroke-width: .5px; }
+    .wf-yan :is(.yb-strand, .yb-sheen) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
   }
 }
 
@@ -726,7 +918,7 @@ main:focus { outline: none; }
   /* A post's heading fishtail is ink drawn as a background, which browsers leave off paper by default. */
   .article h2::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* The title page names each link's address (index.astro, from site.ts), even on paper wide enough for the margins.
-     The email stays the plain-text pattern. */
+     The email is written out whole already (Email.astro), on a line of its own. */
   .links { display: flex; gap: 0 24px; margin-top: 6px; font-size: 14px; line-height: 1.5; }
   .links .em { flex-basis: 100%; }
   .links .em, .links a { padding: 2px 0; }

@@ -11,11 +11,8 @@ export const site = {
   role: 'Software engineer at NVIDIA', // under the tagline on the link preview card (scripts/og_cards.py), and its alt text
   // What the blog is: the description of /blog/ and of the RSS feed.
   blog: { description: 'Essays and notes by Zheng Lian, a software engineer at NVIDIA.' },
-  // Never shown whole: the page shows `pattern` at `domain`, as plain text (see Email.astro).
-  email: {
-    domain: 'cs.stanford.edu',
-    pattern: { shown: '[first_name][last_initial]', spoken: 'first name and last initial' },
-  },
+  // Shown whole, as a mail link (Email.astro). scripts/check-links.mjs fails the build on any other address.
+  email: 'zhengl@cs.stanford.edu',
   github: { url: 'https://github.com/zhenglian99', handle: 'zhenglian99' },
   linkedin: { url: 'https://www.linkedin.com/in/zheng-lian', handle: 'in/zheng-lian' },
 };

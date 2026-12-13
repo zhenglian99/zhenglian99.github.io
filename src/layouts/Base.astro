@@ -224,36 +224,99 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
         if (document.fonts) document.fonts.ready.then(function () { if (pin >= 0) hold(); later(); });
         if (location.hash) pinTo(location.hash); else update();
       })();
-      // The margin contacts (MarginContacts.astro) stand at the foot of the window. As the page ends, their hairlines
-      // shorten with the paper (down to 24px) before the blocks ride up on it, and the contents above end early
-      // enough to leave them room, so at the bottom of a page the contacts are always shown. Elsewhere each block
-      // keeps 28px clear of what is shown above it (or, on a page with no contents, of the opening rule, and never
-      // rises past the window's top): its hairline shortens first, then the email folds onto two lines, then the
-      // block steps aside until there is room again. Both hairlines keep one length.
+      // The margin contacts (MarginContacts.astro). Where the page keeps its own colours and contrast, each block stands
+      // where the page's end sets it down, at every scroll position (global.css, "standing still"), if it has room there
+      // all the way down the page. One that would not keeps to the foot of the window instead (.low), as both do on the
+      // plain look, and as the page ends its hairline shortens with the paper (down to 24px) before it rides up on it.
+      // The seals are given that room: the contents list above them is shortened so that at the page's top, before it
+      // sticks, it ends no lower than it does stuck (--mg-dy), unless that would leave it fewer than three entries. So
+      // is the email, where the seals stand still: the reading thread above it shortens as far as it must (--thr-cut),
+      // but not below 80px; where the seals keep to the window's foot, the email does too, so their seals stay level.
+      // Either way the contents above end early enough to leave the blocks room, so at the bottom of a page the
+      // contacts are always shown. Elsewhere each block keeps 28px clear of what is shown above it (or, on a page with
+      // no contents, 6px clear of the opening rule, or of the window's top once the rule has gone past it: room for a
+      // link's focus ring, which the email's column would clip), counted from where the block stands:
+      // its hairline shortens first, then the email folds onto two lines, then the block steps aside until there is
+      // room again. A block standing still keeps a hairline of its own length; blocks at the window's foot share one.
       (function () {
         var cs = [].slice.call(document.querySelectorAll('.cn-s'));
         if (!cs.length) return;
         var mgL = document.querySelector('.mg-l'), mgR = document.querySelector('.mg-r');
-        function reserve() {   // on load, resize and once fonts are in: the room each block needs at its smallest
+        // What is above a block, in the page's coordinates: the margin contents (a sticky box: its column's top and
+        // bottom, its sticky top and height, and how far down its parts reach, with Back to top and without it; the
+        // script above shows Back to top from 0.8 of a window down), or on a page with none, the opening rule.
+        function what(el, col) {
+          if (!el || !el.offsetWidth) return { top: col.getBoundingClientRect().top + scrollY, h: 0, stuck: 0, bottom: Infinity, up: Infinity };
+          var box = el.parentElement.getBoundingClientRect(), up = el.querySelector('.mg-up'), h = el.offsetHeight, all = 0, part = 0;
+          [].forEach.call(el.children, function (k) {
+            if (!k.offsetHeight) return;
+            all = Math.max(all, k.offsetTop + k.offsetHeight);
+            if (k !== up) part = Math.max(part, k.offsetTop + k.offsetHeight);
+          });
+          return { top: box.top + scrollY, bottom: box.bottom + scrollY, stuck: parseFloat(getComputedStyle(el).top) || 0, h: h,
+            all: Math.min(all, h), part: Math.min(part, h), up: up ? 0.8 * innerHeight : Infinity };
+        }
+        // How far down the window that reaches with the page scrolled to t, and the 28px kept clear of the contents: they
+        // sit at their column's top until they stick, and ride up at its end. The opening rule counts no higher than the
+        // window's top, and a block keeps 6px clear of it.
+        function reach(m, t) {
+          if (!m.h) return Math.max(0, m.top - t) + 6;
+          return Math.min(Math.max(m.stuck, m.top - t), m.bottom - m.h - t) + (t >= m.up ? m.all : m.part) + 28;
+        }
+        // The least room left, over scroll positions a to b, above a block x tall whose foot stands lift above the
+        // window's foot, or on the closing rule (close, in the page) once that is higher: room() below, worked out
+        // ahead. Each part keeps still or moves with the page, so the least comes at a, at b, or where one of them
+        // changes.
+        function least(m, x, lift, close, a, b) {
+          var vh = innerHeight, r = Infinity;
+          [a, b, m.top, m.top - m.stuck, m.bottom - m.h - m.stuck, m.up, close - vh + lift].forEach(function (t) {
+            if (t >= a && t <= b) r = Math.min(r, Math.min(vh - lift, close - t) - x - reach(m, t));
+          });
+          return r;
+        }
+        // On load, resize and once fonts are in: the room each block needs at its smallest (--cn-h), and where it stands.
+        function reserve() {
+          var doc = document.documentElement.scrollHeight, end = Math.max(0, doc - innerHeight);
           cs.forEach(function (c) {
-            var mg = c.parentElement.classList.contains('cn-l') ? mgL : mgR;
+            var col = c.parentElement, mg = col.classList.contains('cn-l') ? mgL : mgR, em = c.querySelector('.em');
+            var above = mg && mg.querySelector('.mg-in');
+            c.classList.remove('low');
+            if (mg) { mg.style.removeProperty('--mg-dy'); mg.style.removeProperty('--thr-cut'); }
             if (!c.offsetWidth) { if (mg) mg.style.removeProperty('--cn-h'); return; }
-            var rule = c.querySelector('.cn-rule'), cls = c.className, h = rule.style.height, wf = c.querySelector('.wf');
+            var rule = c.querySelector('.cn-rule'), cls = c.className, h = rule.style.height, b = c.style.bottom;
             c.classList.remove('off');
-            if (c.querySelector('.em')) c.classList.add('two');
-            if (wf) c.classList.add('wf-bi');
+            if (em) c.classList.add('two');
             rule.style.height = '24px';
-            // The brush (global.css), where it is drawn: where even the folded pair would not fit its column at the
-            // page's end (very large text can make it so), the address is set plain, as it is without the brush. At
-            // the end the column runs to the closing rule, from the window's top (or, on a page with no contents,
-            // from the opening rule, if that is lower).
-            var box = c.parentElement.getBoundingClientRect(), end = document.documentElement.scrollHeight - innerHeight - scrollY;
-            var space = box.bottom - end - (mg ? 0 : Math.max(0, box.top - end));
-            c.bare = !!(wf && wf.getBoundingClientRect().height) && c.offsetHeight > space;   // an svg has no offsetHeight
-            if (c.bare) c.classList.remove('wf-bi');
-            if (mg) mg.style.setProperty('--cn-h', c.offsetHeight + 28 + 'px');
-            c.className = cls; rule.style.height = h;
-            if (wf) c.classList.toggle('wf-bi', !c.bare);
+            c.style.bottom = '';
+            var x = c.offsetHeight, low = false;
+            if (mg) mg.style.setProperty('--cn-h', x + 28 + 'px');
+            if (parseFloat(getComputedStyle(c).bottom) > 0) {   // it can stand still (global.css)
+              if (!em && above && above.offsetWidth) {
+                // The seals, under the contents list: shorten the list by as far as its column starts below its sticky
+                // top. Where it would then no longer show its label and three entries (or all of them, if fewer), give
+                // it back its length; the seals keep to the window's foot (the stone, hanging below them, would be cut
+                // off by the window's edge: it is shown once the page's end comes up, as it rides in with the paper).
+                mg.style.setProperty('--mg-dy', Math.max(0, mg.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(above).top) || 0)) + 'px');
+                var li = [].filter.call(above.querySelectorAll('li'), function (k) { return k.offsetHeight; }), k = li[Math.min(2, li.length - 1)];
+                if (k && k.offsetTop + k.offsetHeight > above.clientHeight + 0.5) { mg.style.removeProperty('--mg-dy'); low = true; }
+              } else {
+                // The email (or the seals, on a page with no contents): it stands still only if, folded, it has room
+                // there at every scroll position, and only where the seals do (cs[0], the left block, set above), so
+                // that its seal keeps level with the LinkedIn seal down the page. Where it lacks some room, the reading
+                // thread above it gives way, as far as it must but not below 80px (global.css, .thr).
+                var close = col.getBoundingClientRect().bottom + scrollY, thr = above && above.querySelector('.thr');
+                var seals = cs[0].classList.contains('low');
+                var r = least(what(above, col), x, doc - close, close, 0, end);
+                if (r < -0.5 && thr && thr.offsetHeight && !seals) {
+                  mg.style.setProperty('--thr-cut', Math.ceil(-r) + 'px');
+                  r = least(what(above, col), x, doc - close, close, 0, end);
+                  if (r < -0.5) mg.style.removeProperty('--thr-cut');
+                }
+                low = r < -0.5 || seals;
+              }
+            }
+            c.className = cls; rule.style.height = h; c.style.bottom = b;
+            c.classList.toggle('low', low);
           });
         }
         function shownBottom(el) {   // the lowest part of a block that is actually shown
@@ -263,25 +326,46 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
         }
         function fit() {
           if (!cs[0].offsetWidth) return;   // no margins below 1100px
-          var vh = innerHeight;
+          var vh = innerHeight, y = scrollY, doc = document.documentElement.scrollHeight, end = Math.max(0, doc - vh);
           var plan = cs.map(function (c) {
-            var col = c.parentElement, rule = c.querySelector('.cn-rule');
+            var col = c.parentElement, rule = c.querySelector('.cn-rule'), em = c.querySelector('.em');
             var above = document.querySelector((col.classList.contains('cn-l') ? '.mg-l' : '.mg-r') + ' .mg-in');
             c.classList.remove('off', 'two');
-            if (c.querySelector('.wf')) c.classList.toggle('wf-bi', !c.bare);
             rule.style.height = '';
-            var most = Math.max(24, rule.offsetHeight - Math.max(0, vh - col.getBoundingClientRect().bottom));
-            function room() {   // the space left above this block, with its hairline at 24px
-              rule.style.height = '24px';
-              var lim = above && above.offsetWidth ? shownBottom(above) + 28 : Math.max(0, col.getBoundingClientRect().top);
-              return c.getBoundingClientRect().top - lim;
+            // A block standing still (global.css) stands above the window's foot (its sticky bottom), where the page's
+            // end sets it down. It counts from there, and keeps a hairline of its own length (own, below).
+            c.style.bottom = '';
+            var lift = parseFloat(getComputedStyle(c).bottom) || 0, close = col.getBoundingClientRect().bottom + y;   // the closing rule, in the page
+            // That is the closing rule's height in CSS; here it is made exact, to the fraction of a pixel (a page need
+            // not end on a whole pixel, and the window scrolls by whole ones), so the block never moves at all.
+            if (lift > 0) c.style.bottom = (lift = doc - close) + 'px';
+            var most = Math.max(24, rule.offsetHeight - Math.max(0, vh - lift - col.getBoundingClientRect().bottom));
+            var lim;
+            function room() {   // the space left above this block, with its hairline at 24px, from where the block stands
+              rule.style.height = '24px';   // (near a page's top, the top of its column can hold a tall block lower)
+              var b = c.getBoundingClientRect();
+              lim = above && above.offsetWidth ? shownBottom(above) + 28 : Math.max(0, col.getBoundingClientRect().top) + 6;
+              return b.top - Math.max(0, b.bottom - (vh - lift)) - lim;
             }
             var r = room();   // 0 when the contents rest on their foot, which Firefox can measure as -0.00002
-            if (r < -0.5 && c.querySelector('.em')) { c.classList.add('two'); r = room(); }
-            return { c: c, rule: rule, off: r < -0.5, h: Math.min(most, 24 + Math.max(0, r)) };
+            // The email folds where it has no room on one line, and the fold changes at most once down the page, so
+            // scrolling either way it never unfolds and folds again. Where it has to be folded at the page's end, it
+            // folds from the first place it has no room and stays folded; elsewhere it stays folded until the last
+            // place it has none, then unfolds. So at the end of a page it is folded only where it has to be there.
+            // (Stepping aside goes by the room there is now.)
+            if (em) {
+              var m = what(above, col), u = c.offsetHeight;   // u: on one line, its hairline at 24px (room() left it so)
+              var need = least(m, u, lift, close, end, end) < -0.5 ? least(m, u, lift, close, 0, y) : least(m, u, lift, close, y, end);
+              if (r < -0.5 || need < -0.5) { c.classList.add('two'); r = room(); }
+            }
+            // Left margin, the inkstone: when the seals step aside it stays, unless what is above reaches it too; and
+            // where the seals keep to the window's foot (.low), it shows only once the closing rule is in the window.
+            var ys = c.querySelector('.wf-yan'), yb = ys && ys.getBoundingClientRect();
+            if (ys) c.classList.toggle('ys-off', yb.height > 0 && (yb.top - lim < -0.5 || (c.classList.contains('low') && close - y > vh + 0.5)));
+            return { c: c, rule: rule, off: r < -0.5, h: Math.min(most, 24 + Math.max(0, r)), own: lift > 0 };
           });
-          var h = Math.min.apply(null, plan.filter(function (p) { return !p.off; }).map(function (p) { return p.h; }).concat([Infinity]));
-          plan.forEach(function (p) { p.c.classList.toggle('off', p.off); p.rule.style.height = (p.off ? 24 : h) + 'px'; });
+          var h = Math.min.apply(null, plan.filter(function (p) { return !p.off && !p.own; }).map(function (p) { return p.h; }).concat([Infinity]));
+          plan.forEach(function (p) { p.c.classList.toggle('off', p.off); p.rule.style.height = (p.off ? 24 : p.own ? p.h : h) + 'px'; });
         }
         var queued = 0;
         function later() { if (!queued) queued = requestAnimationFrame(function () { queued = 0; fit(); }); }
@@ -290,9 +374,9 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
         addEventListener('resize', function () { again(); setTimeout(again, 0); });   // WebKit can still have the old styles
         addEventListener('load', again);
         if (document.fonts) document.fonts.ready.then(again);
-        // The brush is drawn only where the page keeps its own colours and contrast, in windows at least 600px tall
+        // The blocks stand still, and the stone is drawn, only where the page keeps its own colours and contrast
         // (global.css): measure again when either changes, a moment later, once the new styles apply.
-        ['(forced-colors: active)', '(prefers-contrast: more)', '(min-height: 600px)'].forEach(function (q) {
+        ['(forced-colors: active)', '(prefers-contrast: more)'].forEach(function (q) {
           var m = matchMedia(q);
           if (m.addEventListener) m.addEventListener('change', function () { setTimeout(again, 0); });
         });
