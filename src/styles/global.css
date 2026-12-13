@@ -405,6 +405,11 @@ body > .wrap { flex: 1 0 auto; width: 100%; }
   }
   .cn-l { right: calc(100% + var(--gut) + 7px + var(--gap)); align-items: flex-end; }
   .cn-r { left: calc(100% + var(--gut) + 7px + var(--gap)); align-items: flex-start; }
+  /* With no margin contents above it (the blog's index, the 404 page, the left of a post with fewer than two headings),
+     nothing else lies on the desk there, so a column runs on up past the opening rule: in a short window its block can
+     stand still higher, beside the header, rather than keep to the window's foot, and the email stays level with the
+     seals. Each block still keeps 6px clear of the window's top (Base.astro). */
+  #top > main:not(:has(.mg-l:not([hidden]))) > .cn-l, #top > main:not(:has(.mg-r)) > .cn-r { top: -100vh; }
   .cn-s { position: sticky; bottom: 0; display: flex; flex-direction: column; pointer-events: auto; }
   .cn-s.off { opacity: 0; visibility: hidden; }
   .cn-l .cn-s { align-items: center; width: 20px; margin-right: -10px; }

@@ -234,8 +234,8 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
       // but not below 80px; where the seals keep to the window's foot, the email does too, so their seals stay level.
       // Either way the contents above end early enough to leave the blocks room, so at the bottom of a page the
       // contacts are always shown. Elsewhere each block keeps 28px clear of what is shown above it (or, on a page with
-      // no contents, 6px clear of the opening rule, or of the window's top once the rule has gone past it: room for a
-      // link's focus ring, which the email's column would clip), counted from where the block stands:
+      // no contents, 6px clear of the window's top: room for a link's focus ring; its column then runs up past the
+      // opening rule, global.css), counted from where the block stands:
       // its hairline shortens first, then the email folds onto two lines, then the block steps aside until there is
       // room again. A block standing still keeps a hairline of its own length; blocks at the window's foot share one.
       (function () {
@@ -244,7 +244,8 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
         var mgL = document.querySelector('.mg-l'), mgR = document.querySelector('.mg-r');
         // What is above a block, in the page's coordinates: the margin contents (a sticky box: its column's top and
         // bottom, its sticky top and height, and how far down its parts reach, with Back to top and without it; the
-        // script above shows Back to top from 0.8 of a window down), or on a page with none, the opening rule.
+        // script above shows Back to top from 0.8 of a window down), or on a page with none, the top of the block's
+        // column (which then runs up past the opening rule, global.css).
         function what(el, col) {
           if (!el || !el.offsetWidth) return { top: col.getBoundingClientRect().top + scrollY, h: 0, stuck: 0, bottom: Infinity, up: Infinity };
           var box = el.parentElement.getBoundingClientRect(), up = el.querySelector('.mg-up'), h = el.offsetHeight, all = 0, part = 0;
@@ -257,8 +258,8 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
             all: Math.min(all, h), part: Math.min(part, h), up: up ? 0.8 * innerHeight : Infinity };
         }
         // How far down the window that reaches with the page scrolled to t, and the 28px kept clear of the contents: they
-        // sit at their column's top until they stick, and ride up at its end. The opening rule counts no higher than the
-        // window's top, and a block keeps 6px clear of it.
+        // sit at their column's top until they stick, and ride up at its end. With no contents, the column's top counts
+        // no higher than the window's top, and a block keeps 6px clear of it.
         function reach(m, t) {
           if (!m.h) return Math.max(0, m.top - t) + 6;
           return Math.min(Math.max(m.stuck, m.top - t), m.bottom - m.h - t) + (t >= m.up ? m.all : m.part) + 28;
