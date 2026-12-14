@@ -4,6 +4,7 @@ import { Font } from 'astro:assets';
 import Header from '../components/Header.astro';
 import Fishtail from '../components/Fishtail.astro';
 import MarginContacts from '../components/MarginContacts.astro';
+import Unroll from '../components/Unroll.astro';
 import { site } from '../data/site';
 import { posts, isoDate } from '../lib/content';
 
@@ -22,11 +23,14 @@ interface Props {
   article?: { published: Date; modified?: Date; tags?: string[] };
   /** Structured data for search engines (schema.org JSON-LD): the home page's Person, a post's BlogPosting. */
   ld?: Record<string, unknown>;
+  /** The opening: the page opens as a scroll is unrolled, and its seal is pressed beside the name (Unroll.astro).
+      The home page only. */
+  intro?: boolean;
 }
 const role = site.role.charAt(0).toLowerCase() + site.role.slice(1);
 const {
   title, description = site.description, type = 'website', current, index, noindex = false,
-  image = '/og.jpg', imageAlt = `Title card: ${site.name}, ${role}, with a portrait`, article, ld,
+  image = '/og.jpg', imageAlt = `Title card: ${site.name}, ${role}, with a portrait`, article, ld, intro,
 } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -89,8 +93,10 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
       }
       paintBar();
     </script>
+    {intro && <Unroll part="gate" />}
   </head>
   <body>
+    {intro && <Unroll part="roll" />}
     <div id="top" class="wrap">
       <Header current={current} index={index} />
       <main id="main" tabindex="-1">
@@ -458,5 +464,6 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
         parts.forEach(function (p) { ro.observe(p); });
       })();
     </script>
+    {intro && <Unroll part="run" />}
   </body>
 </html>

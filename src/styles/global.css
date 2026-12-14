@@ -898,13 +898,17 @@ main:focus { outline: none; }
    ends lie under the collars, so the roll needs no exact join.
    All of it is in --foot, so the margin contents and contacts still end on the closing rule, and a short page still
    fits its window. body::after is kept for the knobs.
-   A style is a short override of "the look": the colours below (by day, and by night as -dk), and if need be the
-   sizes and paints in the block marked "the look" further down. */
+   A style is a short override of "the look": the colours below (by day, and by night as -dk) and the paints made of
+   them, and if need be the sizes further down. */
 :root {
   /* The look, by day: plain rgb, as --frame, since they go in gradients. */
   --kh: rgb(48 57 69); --kn: rgb(28 37 51); --kk: rgb(24 32 44);   /* a knob's light, body and shade: turned ink */
   --rl: rgb(255 255 255 / .2); --rl0: rgb(255 255 255 / 0);   /* the light where the paper turns up, and its clear */
   --rs: rgb(28 37 51 / .1); --rs0: rgb(28 37 51 / 0);         /* the shade where it turns under, and its clear */
+  /* the paints: the roll above its underside, top to bottom, and the knobs (here, not with the sizes below, as the
+     home page's opening draws the roll at every width) */
+  --roll: linear-gradient(var(--rl0), var(--rl) 4px, var(--rl0) 7.5px, var(--rs0) 7.5px, var(--rs));
+  --knob: linear-gradient(var(--kh) 15%, var(--kn) 55%, var(--kk));   /* turned, lit from above */
   /* by night (these take over below): bone knobs, and the roll's tones inverted with the ink */
   --kh-dk: rgb(218 213 204); --kn-dk: rgb(214 209 199); --kk-dk: rgb(184 180 171);
   --rl-dk: rgb(0 0 0 / .07); --rl0-dk: rgb(0 0 0 / 0);
@@ -933,10 +937,7 @@ main:focus { outline: none; }
     /* under the closing rule: the gutter, the thin rule, the blank paper, the roll, then the desk (--dd) */
     --dd: clamp(36px, 4vw, 80px);
     --foot: calc(var(--gut) + 1px + var(--dt) + var(--rd) + var(--dd));
-    /* the look: the roll above its underside, top to bottom; the knobs' paint and their turned ends */
-    --roll: linear-gradient(var(--rl0), var(--rl) 4px, var(--rl0) 7.5px, var(--rs0) 7.5px, var(--rs));
-    --knob: linear-gradient(var(--kh) 15%, var(--kn) 55%, var(--kk));   /* turned, lit from above */
-    --kr: 6px;
+    --kr: 6px;    /* the knobs' turned ends (their paint, and the roll's, are with the colours above) */
   }
   @supports (width: round(down, 1.5px, 1px)) { :root { --dd: round(clamp(36px, 4vw, 80px), 1px); } }
   body::before {
@@ -960,27 +961,101 @@ main:focus { outline: none; }
     background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
     box-shadow: 0 1px var(--desk);   /* the desk runs on into the part-pixel row past the body's end; a shadow adds no scroll */
   }
-  /* The knobs: one box from knob end to knob end, on the roll's axis, so its border-radius rounds only their outer
-     ends. In the box a knob's length is --kw; each collar starts at --cx, 2px under its knob, runs --cw, over the
-     edge rule to its inner side, and is --ch high. No filter: even an empty drop shadow hardens the rounded ends. */
-  body::after {
-    --kw: calc(var(--kl) - var(--kc));
-    --cx: calc(var(--kw) - 2px); --cw: calc(var(--kc) + 4px); --ch: calc(var(--kd) - 2 * var(--ks));
-    content: ''; position: absolute; z-index: -1; pointer-events: none;
-    left: calc(var(--mw) - 7px - var(--kl)); right: calc(var(--mw) - 7px - var(--kl));   /* the leaf's edges, less a knob */
-    bottom: calc(var(--dd) - (var(--kd) - var(--rd)) / 2); height: var(--kd);
-    border-radius: var(--kr);
-    background:
-      var(--knob) left / var(--kw) 100% no-repeat,   /* the knobs */
-      var(--knob) right / var(--kw) 100% no-repeat,
-      var(--knob) left var(--cx) center / var(--cw) var(--ch) no-repeat,   /* the collars */
-      var(--knob) right var(--cx) center / var(--cw) var(--ch) no-repeat;
-  }
 }
+/* The knobs: one box from knob end to knob end, on the roll's axis, so its border-radius rounds only their outer
+   ends. In the box a knob's length is --kw; each collar starts at --cx, 2px under its knob, runs --cw, over the
+   edge rule to its inner side, and is --ch high. No filter: even an empty drop shadow hardens the rounded ends.
+   The page's own (body::after) are from 1100px up; the roll that opens the home page (.ur-roll, "unrolling the
+   scroll" below) has the same knobs at every width. */
+body::after, .ur-roll::after {
+  --kw: calc(var(--kl) - var(--kc));
+  --cx: calc(var(--kw) - 2px); --cw: calc(var(--kc) + 4px); --ch: calc(var(--kd) - 2 * var(--ks));
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(var(--mw) - 7px - var(--kl)); right: calc(var(--mw) - 7px - var(--kl));   /* the leaf's edges, less a knob */
+  bottom: calc(var(--dd) - (var(--kd) - var(--rd)) / 2); height: var(--kd);
+  border-radius: var(--kr);
+  background:
+    var(--knob) left / var(--kw) 100% no-repeat,   /* the knobs */
+    var(--knob) right / var(--kw) 100% no-repeat,
+    var(--knob) left var(--cx) center / var(--cw) var(--ch) no-repeat,   /* the collars */
+    var(--knob) right var(--cx) center / var(--cw) var(--ch) no-repeat;
+}
+@media (width < 1100px) { body::after { content: none; } }
 /* Plain paper when contrast matters most (the frame is gone there too), and none on paper: the sheet has its own
    margin, so no paper or desk under the closing rule (after the block above, which would otherwise win on wide paper). */
 @media (prefers-contrast: more), (forced-colors: active) { body::after { content: none; } }
 @media print { :root { --foot: 0px; --dd: 0px; --rd: 2px; } body::after { content: none; } }   /* --rd 2px: no roll, and the border closes on the closing rule, on paper wide enough for the desk */
+
+/* 展卷 Unrolling the scroll, then 落款 the seal (Unroll.astro): the home page, opened from elsewhere or reloaded, opens
+   as a hanging scroll is opened. Its roll lies across the top of the window and rolls down it, a quick start that
+   slows as a weighted rod does; above it the leaf lies flat, its border and text and all, and below it there is only
+   the desk. It leaves at the window's foot, or, where the page's end is in view, comes to rest there as the page's
+   own roll, which lies under it all along, so nothing changes when it goes. Then the name's seal is pressed, last,
+   as a seal is set on a finished leaf (.ur-seal, made by the script).
+   The roll is drawn as the page's roll is (the leaf wound on its rod, above): the paper turning round the rod
+   (--roll), the leaf's edges running down its ends and turned under it, and the knobs, which are body::after's own
+   rule. While it moves it also catches the light along its length, and casts a soft shadow on the desk in the
+   stone's shadow tone (its child <i>), so it reads as a roll by day and by night; where it comes to rest those fade
+   as it settles, so that it is the page's own roll exactly when it hands over to it.
+   One box fixed to the window carries the roll, its knobs (::after) and the desk still to be covered (::before), and
+   only its transform moves, so nothing on the page moves or changes size, and the margin scripts (Base.astro) measure
+   the page as always. From 1100px up it is the leaf's width and its knobs stand out over the desk; below that, where
+   the page has no desk, it lies across the window with its knobs at the window's edges.
+   Nothing lies in the margins yet: the contents and the reading thread (.mg) and the contacts, the seals and the stone
+   and the address (.cn), are not on the desk (unseen), so the roll, whose knobs reach out past the leaf over the desk,
+   never passes over or under any of them: a rod could neither pass under the stone nor roll over the seals, nor run
+   over a list. Each is set down as soon as the roll has gone past it (the script).
+   Only while <html> has .ur (Unroll.astro's gate), and only on screen. Nothing not yet shown takes a click: the roll
+   and the desk still to be covered take it (it only ends the opening), and the unseen margins are not there for it. */
+.ur-roll, .ur-seal { display: none; }
+@media screen {
+  html.ur .ur-roll {
+    display: block; position: fixed; z-index: 2; top: 0; height: var(--rd);
+    left: calc(var(--mw) - 7px); right: calc(var(--mw) - 7px);   /* the leaf's width, edge rules and all */
+    transform: translateY(calc((var(--kd) - var(--rd)) / 2));   /* the knobs' tops at the window's */
+    margin-bottom: var(--dd);   /* no effect on a fixed box: Unroll.astro reads the depth of the desk under the page's roll here */
+    will-change: transform;   /* a layer of its own from the first paint, so the first step of the roll is as smooth as the rest */
+    background:
+      linear-gradient(to right, var(--frame) 2px, transparent 2px calc(100% - 2px), var(--frame) calc(100% - 2px)) top / 100% calc(100% - 2px) no-repeat,   /* the leaf's edges, down its ends */
+      linear-gradient(var(--frame), var(--frame)) bottom / 100% 2px no-repeat,   /* the edge turned under it */
+      var(--roll) top / 100% calc(100% - 2px) no-repeat,
+      var(--grain) 0 0 / 240px 240px var(--paper);
+  }
+  html.ur .ur-roll::before {   /* the desk still to be covered */
+    content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 100vh;
+    background: linear-gradient(var(--desk), var(--desk)), var(--grain) 0 0 / 240px 240px var(--paper);
+  }
+  html.ur .ur-roll > i {   /* the light along it, and its shadow on the desk: white and black, so by day and by night */
+    position: absolute; top: 0; left: 0; right: 0; height: calc(var(--rd) + 9px);
+    background:
+      linear-gradient(rgb(255 255 255 / .06), rgb(255 255 255 / .3) 30%, rgb(255 255 255 / .06) 62%, rgb(0 0 0 / .2)) top / 100% calc(var(--rd) - 2px) no-repeat,
+      linear-gradient(var(--ys-sh), transparent) bottom / 100% 9px no-repeat;
+  }
+  /* the knobs, on this roll's axis, painted over the rest of it */
+  html.ur .ur-roll::after { left: calc(-1 * var(--kl)); right: calc(-1 * var(--kl)); top: calc((var(--rd) - var(--kd)) / 2); bottom: auto; z-index: auto; }
+  /* The page's own knobs stand out past the leaf over the desk, where nothing covers them: where the page's end is in
+     view they would lie there below the moving roll, a second pair. They wait unseen until it comes to rest on them,
+     or is stopped or has rolled out (.ur-at), and show at once: at rest this roll goes in the same frame; stopped, it
+     fades over them; rolled out, it is gone already.
+     (Where a CSS pixel is not a whole number of the screen's, they come in under it at rest by --ur-k, the script.) */
+  html.ur:not(.ur-at) body::after { opacity: var(--ur-k, 0); }
+  /* the margins, till the roll has passed them (the script). The contents and the thread are only unseen and take no
+     pointer, not hidden: the contacts are fitted under what of them is shown (Base.astro), as on a page not opened. */
+  html.ur .mg { opacity: 0; pointer-events: none; }
+  html.ur .cn { opacity: 0; visibility: hidden; }
+  html.ur:not(.ur-set) .name .seal { visibility: hidden; }   /* the leaf is not sealed yet */
+
+  /* The seal pressed (the script lays a copy of it over its place, large, then brings it down to the seal's own size
+     and place). It lies first in <main>, in the page, so it is drawn with the name and its seal. */
+  html.ur .ur-seal { display: block; position: absolute; }
+  html.ur-set .ur-seal { visibility: hidden; }   /* set at once (the opening ended early): the seal itself shows */
+  .ur-seal svg { display: block; width: 100%; height: 100%; }
+}
+@media screen and (width < 1100px) {
+  /* the page's roll, but across the window: its knobs (shorter) at the window's edges, the desk to be covered all of it */
+  html.ur .ur-roll { --rd: 14px; --kd: 20px; --kl: 14px; --kc: 3px; --ks: 2px; --kr: 6px; left: var(--kl); right: var(--kl); }
+  html.ur .ur-roll::before { left: calc(-1 * var(--kl)); right: calc(-1 * var(--kl)); }
+}
 
 /* The printed sheet 印本. The home page (where /resume lands) prints as a one-page résumé on Letter or A4 at the
    browsers' own margins; a post runs on from its first page. */

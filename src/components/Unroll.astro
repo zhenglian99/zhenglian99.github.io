@@ -1,0 +1,389 @@
+---
+// Zhanjuan and luokuan, unrolling the scroll and sealing it: the home page's opening ("unrolling the scroll" in
+// global.css). The page opens as a hanging scroll is opened: its roll lies across the top of the window and rolls down
+// it, leaving the leaf flat behind it, until it leaves at the window's foot, or comes to rest where the page ends, as
+// the page's own roll. Then the seal is pressed beside the name, last, as a seal is set on a finished leaf, as the
+// roll goes. The name is in view within half a second, and all of it is over by about 2 seconds.
+//
+// It plays when the page is opened from elsewhere (a link on another site, a typed address, a bookmark) and on a
+// reload. It does not play on Back or Forward, nor when the reader comes from another page of this site: the page
+// then shows at once. Opened at a section (#experience) or reloaded down the page, the roll runs a shorter way, and
+// the seal is pressed only if it is in view.
+//
+// Base.astro sets it in three parts, on the home page only:
+//   gate: in <head>, before the first paint. It marks <html> with .ur, which hides the leaf under the roll, only where
+//         the opening can run: motion allowed, the page's own colours and contrast, a window that is in view. It
+//         takes the mark away again after 1.2 seconds unless the run part has come by then, so if that fails, or the
+//         page comes in slowly, the page still shows.
+//   roll: first in <body>, so the roll is in place before any of the text is.
+//   run:  after the page, where it can measure it. It rolls the roll, sets the margins' contents, thread and contacts
+//         down, presses the seal, and takes .ur away when it is done.
+// The roll is one box laid over the page, fixed to the window, and only its transform moves; the seal is a copy laid
+// over the page (its box sized, not scaled, so it is drawn sharp at every size and ends exactly as the seal is drawn).
+// Nothing on the page is moved or measured differently, so the margin scripts in Base.astro find everything where they
+// always do. (What it hides, the page's own pair of knobs, the contents and the thread and the contacts in the margins,
+// and the name seal, it hides without changing their size or place.)
+// A click, a tap, a key, the wheel or a real resize of the window finishes it at once: the roll fades where it is,
+// and the seal, if it is being pressed, is set. A click on what is still hidden only finishes it: the roll and the
+// seal being pressed take it.
+// Without JavaScript there is no mark, so the page simply shows; with less motion, or on paper, there is no opening.
+interface Props {
+  part: 'gate' | 'roll' | 'run';
+}
+const { part } = Astro.props;
+---
+{part === 'gate' && (
+  <script is:inline>
+    (function () {
+      var r = document.documentElement, m = function (q) { return matchMedia(q).matches; };
+      // A reload puts the reader back where they were: keep the place as the page goes, so the opening knows it.
+      addEventListener('pagehide', function () { try { sessionStorage.setItem('ur-y', String(scrollY)); } catch (e) {} });
+      // Only on coming to the page from elsewhere, or a reload: not on Back or Forward, nor from this site's own pages.
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], kind = nav ? nav.type : 'navigate';
+      if (kind === 'back_forward' || (kind !== 'reload' && document.referrer.indexOf(location.origin + '/') === 0)) return;
+      // Only where the roll is drawn as designed: light-dark() (themes, set above), the page's own colours and contrast,
+      // motion allowed, and a window that is in view (a tab opened behind others, or a page loaded ahead, just shows).
+      if (!themes || document.visibilityState === 'hidden' || !m('(prefers-reduced-motion: no-preference)')
+        || m('(forced-colors: active)') || m('(prefers-contrast: more)') || !Element.prototype.animate) return;
+      var y = 0;
+      if (kind === 'reload') try { y = +sessionStorage.getItem('ur-y') || 0; } catch (e) {}
+      r.classList.add('ur');
+      window.urAt = performance.now();   // when the roll was laid over the page (the run part counts from here)
+      window.urAway = location.hash.length > 1 || y > 0;   // opened at a section, or reloaded down the page
+      window.urSafe = setTimeout(function () { r.classList.remove('ur', 'ur-at'); }, 1200);
+    })();
+  </script>
+)}
+{part === 'roll' && <div class="ur-roll" aria-hidden="true"><i></i></div>}
+{part === 'run' && (
+  <script is:inline>
+    (function () {
+      var r = document.documentElement, el = document.querySelector('.ur-roll');
+      if (!r.classList.contains('ur')) return;
+      var over = false, cutting = false, anims = [], desk = [], rest = false, ends = false, last = -1, waited = 0;
+      var watch, where, box, setSeal, raf = 0, timers = [], gone = false, xf = false, held = false, outAt = 0;
+      var ins = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'resize'];
+      function after(ms, f) { timers.push(setTimeout(f, ms)); }
+      // The end, early or not: the page is left exactly as it is without the opening.
+      function done() {
+        if (over) return;
+        over = true;
+        ins.forEach(function (t) { removeEventListener(t, cut, true); });
+        removeEventListener('scroll', still);
+        removeEventListener('scroll', moved);
+        if (watch) watch.disconnect();
+        clearTimeout(window.urSafe);
+        timers.forEach(clearTimeout);
+        cancelAnimationFrame(raf);
+        if (box) box.remove();
+        r.style.removeProperty('--ur-k');
+        el.style.removeProperty('opacity');
+        r.classList.remove('ur', 'ur-at', 'ur-set');
+        anims.forEach(function (a) { a.cancel(); });
+        // The contacts' own a frame later, once .ur is off: taken off in the same go, Firefox starts the contacts'
+        // visibility transitions (global.css) from hidden, and the seals, the stone and the address blink out for a frame.
+        requestAnimationFrame(function () { desk.forEach(function (a) { a.cancel(); }); });
+      }
+      // Finished early (a click, a tap, a key, the wheel, the window resized): the roll stops and fades where it is,
+      // quickly enough that what was pointed at is there to be clicked, and the contacts still to come are set down
+      // with it. The seal, if it is being pressed (it starts as the roll goes, or settles), is set at once: the seal
+      // itself shows, wherever the page has it now (setSeal), in the frame being drawn. If the roll has finished by
+      // then (rolled out at the foot, or handed over to the page's roll), it is all over at once, as soon as this event
+      // is done with the copy (taken away under it, a wheel would not scroll the page in Firefox). Events a script
+      // sends are not the reader's, and change nothing.
+      // (The 'relayout' that Base.astro sends when the page changes height, a row opened say, is for the margin
+      // scripts to measure again: it is not listened for here.)
+      function cut(e) {
+        if (over || (e && !e.isTrusted)) return;
+        if (e && e.type === 'pointerdown') shield(e);
+        if (cutting) return;
+        cutting = true;
+        if (box) setSeal();
+        // Out of view at the foot (rolled out, or with only the last of its way to go), the roll goes at once: a window
+        // made taller now must not bring it back into view. (At rest it has gone already, handed over.)
+        if (gone || (outAt && el.getBoundingClientRect().top >= outAt)) el.style.opacity = '0';
+        if (box && gone) return after(0, done);
+        anims.forEach(function (a) { a.pause(); });
+        desk.forEach(function (a) { a.effect.updateTiming({ delay: Math.min(a.effect.getTiming().delay, a.currentTime || 0) }); });
+        fade(160).onfinish = done;
+      }
+      // A press on what is not shown yet (the roll and the desk it has still to cover, a contact not set down yet, the
+      // seal being pressed) only ends the opening. But a finger held there a moment is lifted over what is shown by
+      // then, and on a touch screen the click lands there: so the click this press ends with is dropped. A press on a
+      // link or a button that is shown is left alone, and so is one on a row's date, which opens its row as its role
+      // does (td.tap, Base.astro). (Should no click come, a long press say, or a button let go outside the window, the
+      // next press, a scroll or a key lets it go: a key, so that the click of Enter or Space on a row or a link reached
+      // with the keyboard is not the one dropped.)
+      function shield(e) {
+        if (e.button || (e.target.closest && e.target.closest('a[href], button, summary, td.tap, label, input, select, textarea'))) return;
+        function eat(c) { c.preventDefault(); c.stopPropagation(); off(); }
+        function off() {
+          removeEventListener('click', eat, true);
+          removeEventListener('pointerdown', off, true);
+          removeEventListener('pointercancel', off, true);
+          removeEventListener('keydown', off, true);
+        }
+        addEventListener('click', eat, true);
+        addEventListener('pointerdown', off, true);   // added while this press is passing, so only the next one comes here
+        addEventListener('pointercancel', off, true);
+        addEventListener('keydown', off, true);
+      }
+      // The seal set, or, where it is not in view, its moment passed: the end, unless the roll at rest is still
+      // handing over to the page's (handOver, where a CSS pixel is not a whole number of the screen's), which then
+      // ends it. The copy, set down, is drawn as the seal is, so it changes nothing to hold it a frame or two longer.
+      function end() { if (xf) held = true; else done(); }
+      function fade(ms) {
+        r.classList.add('ur-at');   // the page's own knobs show at once, under this roll's (global.css)
+        // from where it is drawn now: stopped in the hand-over at rest (handOver), it is part faded already, or gone
+        var f = el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' });
+        anims.push(f);
+        return f;
+      }
+      // The browser may still be taking the page to its place (on a reload, or a link to a section), and it scrolls
+      // smoothly (global.css): the roll waits until the page is still, for at most 0.7s more, so that it sets out
+      // for where the page will be. Should the page's end move after that (the page scrolling on its own, or a late
+      // font changing its length) where the roll was to come to rest on it, or into view where it was not, the roll
+      // would land in the wrong place, or pass over the page's own roll: it fades instead. Below 1100px the page has
+      // no roll of its own (ends is false), so there the roll rolls on past the page's end, in view or not.
+      // While the seal is pressed and the roll has not finished, the page moving at all (a late font, say, or a
+      // scroll no listener sees, such as find-in-page: no wheel, key or press ends it) ends it too, and the seal is
+      // set at once, where it now is. Once the roll has finished, only the seal itself is watched (shifted, in
+      // seal()): the copy lies in <main> and goes with a scroll, so the press goes on unless the seal itself moves.
+      // (Rolled out at the foot, the roll has let the page's own knobs show by then: see a.onfinish.)
+      // (The ResizeObserver also calls this once as it starts watching, with nothing moved.)
+      function still() { last = performance.now(); }
+      function moved() {
+        if (over || cutting) return;
+        if (box) { if (!gone) cut(); return; }
+        var l = where();
+        if (rest ? Math.abs(l - rest) > 0.5 : ends && l < innerHeight) cut();
+      }
+      try {
+        ins.forEach(function (t) { addEventListener(t, cut, { capture: true, passive: true }); });
+        addEventListener('scroll', still, { passive: true });
+        addEventListener('pageshow', function (e) { if (e.persisted) done(); });   // back from the browser's cache
+        // The gate's timer only stands in for this script, should it not come: from here this script keeps its own,
+        // until the roll sets out (go, below), which sets it again for the whole opening.
+        clearTimeout(window.urSafe);
+        window.urSafe = setTimeout(done, 2500);
+        // On a slow connection the rest of the page can come in long after the roll was laid over its top (the gate):
+        // the reader has waited long enough by then, so the roll fades at once rather than set out. Otherwise, a
+        // moment's pause first, once the page is painted, so the roll is seen lying at the top before it moves.
+        if (performance.now() - (window.urAt || 0) > 600) cut();
+        else requestAnimationFrame(function () { after(150, go); });
+      } catch (e) { done(); }
+
+      function go() {
+        if (over || cutting) return;
+        if (performance.now() - last < 80 && waited < 700) { waited += 40; after(40, go); return; }
+        try {
+          removeEventListener('scroll', still);
+          var cs = getComputedStyle(el), vh = innerHeight, y0 = el.getBoundingClientRect().top;
+          var h = el.offsetHeight, dd = parseFloat(cs.marginBottom) || 0, kt = (h - parseFloat(getComputedStyle(el, '::after').height)) / 2;
+          // Where the page's own roll lies in the window (the desk under it is --dd, which this roll carries as its
+          // margin; there is none below 1100px): if it is in view, the roll comes to rest there.
+          where = function () { return document.body.getBoundingClientRect().bottom - dd - h; };
+          var land = where();
+          ends = dd > 0;
+          var away = window.urAway || scrollY > 0;   // opened at a section, or at its place again: quicker
+          var kf = [], n = 36, i, T, run, ease;
+          rest = dd > 0 && land < vh && land > y0 + 40 && land;
+          if (rest) {
+            // To rest: it slows as a weighted rod does, runs on a hair (2px) as its paper runs out, and settles back,
+            // on the window's pixel grid (to), where the page's roll is drawn too: so it is drawn exactly as that is.
+            // (Half a pixel goes up, as Chromium draws the page's roll: down the window would be a pixel below it.)
+            var back = 240, to = Math.ceil(land * devicePixelRatio - .5) / devicePixelRatio, D = to - y0, b = 2;
+            run = away ? 760 : 1150;
+            T = run + back;
+            ease = function (t) {
+              return t <= run ? y0 + (D + b) * (1 - Math.pow(1 - t / run, 3)) : to + b * (1 + Math.cos(Math.PI * (t - run) / back)) / 2;
+            };
+          } else {
+            // To leave: it sets out to come to rest well below the window, as if the page ran on there, so it still
+            // has some way on as it rolls out at the foot.
+            var exit = vh + 24, far = y0 + (exit - y0) * 1.2, K = 3;
+            outAt = vh - kt;   // where it is once its knobs' tops have left the window (see cut)
+            T = away ? 720 : 1200;   // how long it is in the window
+            var Tv = T / (1 - Math.pow(1 - (exit - y0) / (far - y0), 1 / K));
+            ease = function (t) { return y0 + (far - y0) * (1 - Math.pow(1 - t / Tv, K)); };
+          }
+          for (i = 0; i <= n; i++) kf.push({ transform: 'translateY(' + ease(T * i / n).toFixed(2) + 'px)', offset: i / n });
+          clearTimeout(window.urSafe);
+          window.urSafe = setTimeout(done, T + 2600);
+          addEventListener('scroll', moved, { passive: true });
+          if (window.ResizeObserver) { watch = new ResizeObserver(moved); watch.observe(document.body); }
+          var a = el.animate(kf, { duration: T, easing: 'linear', fill: 'forwards' });
+          anims.push(a);
+          if (rest && Math.round(devicePixelRatio) !== devicePixelRatio) el.style.opacity = '.999';   // see handOver
+          // Where it comes to rest, the light along it and its shadow fade as it settles, and it is the page's roll.
+          if (rest) anims.push(el.firstElementChild.animate([{ opacity: 1 }, { opacity: 0 }], { delay: run, duration: back, fill: 'forwards' }));
+          // What lies in the margins is set down on the desk as soon as the roll has gone past it (its knobs' tops
+          // below its foot), so the roll never passes over or under any of it: each column of the contents and the
+          // reading thread (.mg, by what it shows: the list, or the thread and Back to top once that shows), and the
+          // contacts (.cn: the seals and the stone, the address with its seal). Those it does not pass, once it has
+          // left, or come to rest and handed over to the page's roll.
+          // (The contents and the thread are unseen and take no pointer till then, global.css; the contacts, hidden.)
+          function setDown(c, parts, from, to) {
+            var foot = Math.max.apply(null, [].map.call(c.querySelectorAll(parts), function (k) { return k.getBoundingClientRect().bottom; }));
+            for (i = 0; i <= n && ease(T * i / n) + kt <= foot + 2; i++);
+            from.opacity = 0; to.opacity = 1;
+            desk.push(c.animate([from, to], { delay: i > n ? T : T * i / n, duration: 180, easing: 'ease-out', fill: 'both' }));
+          }
+          [].forEach.call(document.querySelectorAll('.mg'), function (c) { setDown(c, '.lab, li, .mg-back, .thr, .mg-up:not(.off)', { pointerEvents: 'none' }, { pointerEvents: 'auto' }); });
+          [].forEach.call(document.querySelectorAll('.cn'), function (c) { setDown(c, 'svg, .em', { visibility: 'hidden' }, { visibility: 'visible' }); });
+          // The seal follows the roll without a pause: the copy starts to come down a little before the roll's knobs
+          // have left the window, so that its first flecks of ink show as they go; or, where the roll comes to rest, a
+          // little before it runs on and settles, so that the seal is pressed as it settles and hands over to the
+          // page's roll (the two are far apart in the window, so neither hand-over touches the other).
+          var cue = run - 60;
+          if (!rest) { for (i = 0; i < T && ease(i) + kt < vh; i += 4); cue = Math.max(0, i - 60); }   // the knobs' tops leave the window i ms in
+          (function wait() {
+            raf = requestAnimationFrame(function () { if (!over && !cutting && !box) { if ((a.currentTime || 0) >= cue) seal(true); else wait(); } });
+          })();
+          a.onfinish = function () {
+            if (over || cutting) return;
+            if (rest) return handOver();
+            gone = true;
+            r.classList.add('ur-at');   // rolled out: the page's own knobs show, should a scroll bring them into view (global.css)
+            seal();
+          };
+        } catch (e) { done(); }
+      }
+
+      // At rest it lies exactly over the page's own roll, drawn as it is: those knobs show and this roll goes, in the
+      // same frame, and nothing changes. (A fade would not do: a layer fading is drawn a hair off the grid.) But where
+      // a CSS pixel is not a whole number of the screen's (a device pixel ratio of 1.25 or 1.5), this roll, a layer of
+      // its own, is drawn on the screen's grid and the page's roll between its pixels, a part of a pixel apart: there
+      // the page's knobs come in under it over 64ms, then it fades out over 80ms, so that the edges move softly from
+      // the one to the other rather than jump (each opacity set as a style, so the page's knobs are drawn where they
+      // always are). There it runs at an opacity of .999 from the start, as a layer drawn at less than 1 is drawn
+      // another way, and the change of way would be a jump of its own. The seal is being pressed meanwhile (from a
+      // little before the roll came to rest), and the end waits for this (end).
+      function handOver() {
+        var d = devicePixelRatio;
+        seal();
+        if (Math.round(d) === d) { gone = true; return fade(0); }
+        var t0 = -1;
+        xf = true;
+        requestAnimationFrame(function step(now) {
+          if (over || cutting) return;
+          if (t0 < 0) t0 = now;
+          var t = now - t0;
+          r.style.setProperty('--ur-k', Math.min(1, t / 64).toFixed(3));
+          el.style.opacity = Math.min(.999, Math.max(0, 1 - (t - 64) / 80)).toFixed(3);
+          if (t < 144) requestAnimationFrame(step);
+          else { gone = true; fade(0); r.style.removeProperty('--ur-k'); el.style.removeProperty('opacity'); xf = false; if (held) done(); }
+        });
+      }
+
+      // Then the seal: a copy of the name seal is laid over the page, large, and brought down to the seal's own size
+      // and place. Its cinnabar comes in as a real impression does: the edges first, then the field, unevenly, a few
+      // flecks of paper left in it while it is pressed, then whole. Then the copy goes and the seal itself shows, in
+      // the same frame. If the seal is not in the window (the page was opened at a section), it simply shows.
+      // The ink is fractal noise, raised toward the seal's edges (its own outline, blurred and turned inside out), then
+      // cut at a threshold that falls as the seal is pressed. The glyph (ur-gl) is cut from the same noise: at the
+      // ink's own threshold while the ink is thin, so it comes in only with the cinnabar round it (by night, flecks of
+      // light glyph alone on the dark paper would read as chips of paper), then a little ahead of it, so that it is
+      // whole by the time the seal holds; each point of it is either there or not, never half there (by night a
+      // glyph half there over the dark paper would read as a grey smudge).
+      var NOISE = '<feTurbulence type="fractalNoise" baseFrequency=".1" numOctaves="4" seed="11"/>';
+      var INK = '<defs><filter id="ur-ink" filterUnits="userSpaceOnUse" x="346" y="346" width="128" height="128" color-interpolation-filters="sRGB">' +
+        NOISE + '<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0" result="n"/>' +
+        '<feGaussianBlur in="SourceAlpha" stdDeviation="9"/>' +
+        '<feComponentTransfer result="e"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>' +
+        '<feComposite in="n" in2="e" operator="arithmetic" k2=".62" k3=".38"/>' +
+        '<feComponentTransfer result="m"><feFuncA type="linear" slope="13" intercept="-10"/></feComponentTransfer>' +
+        '<feComposite in="SourceGraphic" in2="m" operator="in"/></filter>' +
+        '<filter id="ur-gl" filterUnits="userSpaceOnUse" x="346" y="346" width="128" height="128" color-interpolation-filters="sRGB">' +
+        NOISE + '<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .62 0 0 0 0"/>' +
+        '<feComponentTransfer><feFuncA type="linear" slope="13" intercept="-10"/></feComponentTransfer>' +
+        '<feComposite in="SourceGraphic" operator="in"/></filter></defs>';
+      function seal(early) {
+        var real = document.querySelector('.name .seal'), q = real && real.getBoundingClientRect();
+        if (over || box) return;
+        if (!q || !q.width || q.top < 0 || q.bottom > innerHeight) { if (!early) after(160, end); return; }
+        var main = document.querySelector('#top > main');
+        // The copy's box itself is sized and moved, not scaled, so that it is drawn afresh, sharp, at every size, and
+        // at its last size is drawn exactly as the seal is: the seal then shows in its place with no change at all.
+        // at(s, x, y): the box at s times the seal's size, centred on x, y (in the window).
+        var cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+        function at(s, x, y) {
+          var w = q.width * s, h = q.height * s;
+          return { left: x - w / 2 + 'px', top: y - h / 2 + 'px', width: w + 'px', height: h + 'px' };
+        }
+        // Pressed large, three times its size, over its own place: its left edge on the seal's, so that it is clear
+        // of the name, which ends a little to the left, and it comes down onto the seal from there.
+        var s = 3, from = at(s, q.left + q.width * s / 2, cy);
+        box = document.createElement('div');
+        box.className = 'ur-seal';
+        box.setAttribute('aria-hidden', 'true');
+        Object.keys(from).forEach(function (k) { box.style[k] = from[k]; });
+        var svg = real.cloneNode(true), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), gl = g.cloneNode();
+        svg.removeAttribute('class');
+        while (svg.firstChild) g.appendChild(svg.firstChild);
+        g.setAttribute('filter', 'url(#ur-ink)');
+        svg.appendChild(g);
+        svg.insertAdjacentHTML('afterbegin', INK);
+        // and over it the glyph again, cut ahead of the ink: by night, flecks of the dark paper left in the light glyph
+        // would read as dirt, not as print (by day nothing shows the change). It goes with the filter, when the ink is
+        // whole, so the glyph is drawn once, as the seal's is.
+        gl.appendChild(g.lastElementChild.cloneNode(true));
+        gl.setAttribute('filter', 'url(#ur-gl)');
+        svg.appendChild(gl);
+        box.appendChild(svg);
+        // The copy lies first in <main>, so that it is drawn with the page, in the same layer and on the same grid as
+        // the seal (laid over the page by z-index, it would be a layer of its own, drawn by the screen's grid, and where
+        // a CSS pixel is not a whole number of the screen's that is a part of a pixel off the seal's). Nothing else is
+        // drawn over the name.
+        var o = main.getBoundingClientRect();
+        box.style.marginLeft = -(o.left + main.clientLeft) + 'px';
+        box.style.marginTop = -(o.top + main.clientTop) + 'px';
+        main.insertBefore(box, main.firstChild);
+        var fn = svg.querySelectorAll('feFuncA'), to = at(1, cx, cy);
+        // It comes down from three times its size, presses a little past it, and settles (460ms).
+        var p = box.animate([
+          Object.assign(from, { easing: 'cubic-bezier(.45, 0, .85, .5)' }),
+          Object.assign(at(.955, cx, cy), { offset: .66, easing: 'cubic-bezier(.2, .6, .35, 1)' }),
+          to,
+        ], { duration: 460, fill: 'forwards' });
+        var ink = [300, 350, 430];   // the threshold has fallen, it holds, it is whole: in ms from the start
+        // Set at once (cut: the opening is ended before the press has finished): the seal itself shows (.ur-set,
+        // global.css), wherever the page has it now, while the roll fades, and the copy is hidden (not taken away:
+        // under a wheel, Firefox would not scroll the page).
+        var whole = false;
+        setSeal = function () { whole = true; p.onfinish = null; r.classList.add('ur-set'); };
+        // The seal moved under the copy (against <main>, which the copy moves with): the name's own font come in late,
+        // say, which changes nothing's size, so neither the window nor the ResizeObserver (moved) tells of it.
+        function shifted() {
+          var k = real.getBoundingClientRect(), m = main.getBoundingClientRect();
+          return Math.abs(k.left - m.left - q.left + o.left) > .5 || Math.abs(k.top - m.top - q.top + o.top) > .5 || Math.abs(k.width - q.width) > .5;
+        }
+        // The styles start the copy on the next frame drawn, which can come late on a slow phone: time the ink from
+        // the press's own start.
+        p.ready.then(function () {
+          if (over || whole) return;
+          var t0 = p.startTime;
+          (function step(now) {
+            if (whole || cutting) return;
+            if (shifted()) return cut();
+            var t = Math.max(0, now - t0), i;
+            if (gl.parentNode) {
+              // The first flecks show at once, at the edges, as the roll goes, and the rest comes as it nears the paper.
+              if (t < ink[0]) i = -8.8 + 6.8 * Math.pow(t / ink[0], 1.3);
+              else if (t < ink[1]) i = -2 + .4 * (t - ink[0]) / (ink[1] - ink[0]);
+              else i = Math.min(.5, -1.6 + 2.1 * (t - ink[1]) / (ink[2] - ink[1]));
+              fn[1].setAttribute('intercept', i.toFixed(3));
+              fn[2].setAttribute('intercept', Math.min(1, i + 2.2 * Math.pow(Math.max(0, Math.min(1, (i + 5) / 3)), 2)).toFixed(3));
+              // whole: the filters go at once, so the frames before the copy goes are drawn as the seal is (the press
+              // ends only 30ms later, about two frames)
+              if (t >= ink[2]) { g.removeAttribute('filter'); gl.remove(); }
+            }
+            raf = requestAnimationFrame(step);   // watching for the seal to move (shifted) until the end
+          })(t0);
+        }, function () {});
+        // Set down, the copy goes and the seal itself shows, in one frame.
+        p.onfinish = end;
+      }
+    })();
+  </script>
+)}
