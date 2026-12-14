@@ -220,6 +220,7 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
           later();
         }, { passive: true });
         addEventListener('resize', later);
+        addEventListener('relayout', later);   // the page changed height in a window that did not (below)
         addEventListener('load', function () { if (pin >= 0) hold(); later(); });
         if (document.fonts) document.fonts.ready.then(function () { if (pin >= 0) hold(); later(); });
         if (location.hash) pinTo(location.hash); else update();
@@ -372,7 +373,9 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
         function later() { if (!queued) queued = requestAnimationFrame(function () { queued = 0; fit(); }); }
         function again() { reserve(); later(); }
         addEventListener('scroll', later, { passive: true });
-        addEventListener('resize', function () { again(); setTimeout(again, 0); });   // WebKit can still have the old styles
+        function remeasure() { again(); setTimeout(again, 0); }   // WebKit can still have the old styles
+        addEventListener('resize', remeasure);
+        addEventListener('relayout', remeasure);   // the page changed height in a window that did not (below)
         addEventListener('load', again);
         if (document.fonts) document.fonts.ready.then(again);
         // The blocks stand still, and the stone is drawn, only where the page keeps its own colours and contrast
@@ -383,6 +386,76 @@ const json = ld && JSON.stringify({ '@context': 'https://schema.org', ...ld }).r
         });
         reserve();
         fit();
+      })();
+      // Rows that open (Ledger.astro). A click on a row's date opens or shuts it, as a click on its role does: the
+      // whole row is one control (a drag to select the dates does not). Without this script only the role opens it.
+      (function () {
+        [].forEach.call(document.querySelectorAll('.led details'), function (d) {
+          var c = d.closest('tr').cells[0];
+          c.classList.add('tap');   // the pointer and the wash take it in (global.css)
+          c.addEventListener('click', function () {
+            var s = getSelection();
+            if (s && !s.isCollapsed) return;
+            d.firstElementChild.click();
+          });
+        });
+      })();
+      // The note unfolds, its height opening over about a fifth of a second with its text coming up just behind, and
+      // folds away the same way. A click while it moves turns it back from where it is. Where the reader asks for less
+      // motion, or without this script, the rows open and shut at once, as plain <details> do. The margins above
+      // measure the new height once it settles (below).
+      (function () {
+        var ds = [].slice.call(document.querySelectorAll('.led details'));
+        if (!ds.length || !Element.prototype.animate) return;
+        var calm = matchMedia('(prefers-reduced-motion: reduce)');
+        // The space under the note (its bottom padding) moves with its height: a box is never shorter than its padding,
+        // so with the padding left whole the note would jump open by it at once, and stop short of shut before it closed.
+        function fold(d, open) {
+          var m = d.querySelector('.more'), cs = getComputedStyle(m);
+          var h = d.open ? m.getBoundingClientRect().height : 0, o = d.open ? +cs.opacity : 0, pb = d.open ? cs.paddingBottom : '0px';
+          m.getAnimations().forEach(function (a) { a.cancel(); });
+          d.open = true;
+          d.classList.toggle('shut', !open);   // the triangle turns back at once (global.css)
+          var to = open ? m.getBoundingClientRect().height : 0, pe = open ? cs.paddingBottom : '0px';
+          m.classList.add('moving');           // clipped only while it moves, so at rest a focus ring shows whole
+          var a = m.animate(open
+            ? [{ height: h + 'px', paddingBottom: pb, opacity: o }, { opacity: o, offset: 0.3 }, { height: to + 'px', paddingBottom: pe, opacity: 1 }]
+            : [{ height: h + 'px', paddingBottom: pb, opacity: o }, { opacity: 0, offset: 0.6 }, { height: '0px', paddingBottom: '0px', opacity: 0 }],
+            { duration: open ? 220 : 200, easing: open ? 'cubic-bezier(.3, .7, .2, 1)' : 'cubic-bezier(.25, .1, .25, 1)', fill: 'forwards' });
+          a.onfinish = function () {
+            if (!open) { d.open = false; d.classList.remove('shut'); }
+            m.classList.remove('moving');
+            a.cancel();   // held at its last frame until now, so a closing note never shows whole for a frame
+          };
+        }
+        ds.forEach(function (d) {
+          d.firstElementChild.addEventListener('click', function (e) {
+            if (calm.matches) return;
+            e.preventDefault();
+            fold(d, !d.open || d.classList.contains('shut'));
+          });
+        });
+      })();
+      // The page can change height while the window keeps its size, as when a row opens or shuts (above). Once it has
+      // held its new height for a moment, the margins are measured again: the contents' mark, the thread's ticks, and
+      // where the contacts stand. That is a 'relayout' event, which the margin scripts above take as they take a
+      // resize; it is not a resize, so nothing else that waits for the window to change size is woken by it. In a
+      // window taller than the page, the page is drawn out to the window's foot and keeps its height as a row opens,
+      // and only what is below the row moves: so the ledgers are watched as well.
+      (function () {
+        var main = document.querySelector('#top > main');
+        if (!main || !window.ResizeObserver) return;
+        var parts = [main].concat([].slice.call(document.querySelectorAll('.led')));
+        function size() { return parts.map(function (p) { return p.offsetHeight; }).join(); }
+        var h = size(), wait = 0;
+        var ro = new ResizeObserver(function () {
+          var s = size();
+          if (s === h) return;
+          h = s;
+          clearTimeout(wait);
+          wait = setTimeout(function () { dispatchEvent(new Event('relayout')); }, 100);
+        });
+        parts.forEach(function (p) { ro.observe(p); });
       })();
     </script>
   </body>

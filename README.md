@@ -1,6 +1,6 @@
 # zhenglian99.github.io
 
-Zheng Lian's personal site. It is a static [Astro](https://astro.build) site, and GitHub Pages serves it. Its only JavaScript is two small inline scripts in `src/layouts/Base.astro`: one applies the chosen theme before the page paints, and the other runs the theme switch and, on wide screens, the margin contents, reading thread and contacts. The page reads the same without them.
+Zheng Lian's personal site. It is a static [Astro](https://astro.build) site, and GitHub Pages serves it. Its only JavaScript is two small inline scripts in `src/layouts/Base.astro`: one applies the chosen theme before the page paints, and the other runs the theme switch, opens an Experience row from its date as well as its role and unfolds it smoothly, and, on wide screens, runs the margin contents, reading thread and contacts. The page reads the same without them.
 
 The design is 书斋, "Scholar's study": a Western fine-press page with the proportions of a thread-bound Chinese book.
 - **Margins and section marks:** a tall top margin, a double frame rule, and ink fishtail marks with vertical labels on each section, in a brush regular script (Xuandong Kaishu).
@@ -27,7 +27,7 @@ npm run check     # types and content schemas
 | Name, tagline, role, links, the search description | `src/data/site.ts` |
 | Contacts (in the side margins from 1100px, on the title page below that) | `src/components/MarginContacts.astro`, with `Email.astro`, `Seal.astro` and the inkstone in `WenFang.astro`; links from `site.ts` |
 | About text | `src/data/about.md` |
-| Experience ledgers | `src/data/experience.yaml` |
+| Experience ledgers (a role with `points` or a `link` opens under its row when clicked, its role underlined with dots; on paper the rows stay shut: `src/components/Ledger.astro`) | `src/data/experience.yaml` |
 | Education (one row per degree) | `src/data/education.yaml` |
 | Blog posts | `src/content/blog/*.md(x)` |
 | Colors, type, layout | `src/styles/global.css` |
@@ -56,6 +56,7 @@ The site went live without these, so add them when you have the words:
 
 - **About** (`src/data/about.md`): what you work on at NVIDIA, in plain words; what teaching taught you about building things; and a few lines on what you do away from work.
 - **NVIDIA role** (`src/data/experience.yaml`): the optional `note` line under it.
+- **Experience points** (`src/data/experience.yaml`): a few short `points` under each role, shown when its row is opened. For now only the four Stanford rows with a `link` open, to show it; a role with neither stays a plain row.
 - **Blog posts**: copy an `example-*` file in `src/content/blog/` to start.
 
 ## Link preview cards

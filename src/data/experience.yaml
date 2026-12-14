@@ -1,6 +1,8 @@
 # The Experience ledgers on the home page, built from this file.
 # group: industry | research | teaching (one table each, in that order). Dates are "YYYY-MM"; leave `end` out for a current role.
 # `note` is an optional second line under the role.
+# `points`: a few short lines on what the role was, shown when its row is opened. `link`: a page about the team,
+# project or course. A role with neither stays a plain row.
 
 - id: nvidia
   group: industry
@@ -33,24 +35,28 @@
   org: Stanford University
   start: "2022-09"
   end: "2022-12"
+  link: "https://cs103.stanford.edu"
 - id: cs103-ta
   group: teaching
   role: TA, CS 103
   org: Stanford University
   start: "2021-09"
   end: "2022-06"
+  link: "https://cs103.stanford.edu"
 - id: cs106a-head-ta
   group: teaching
   role: Head TA, CS 106A
   org: Stanford University
   start: "2021-06"
   end: "2021-09"
+  link: "https://web.stanford.edu/class/archive/cs/cs106a/cs106a.1218/"
 - id: svl-research
   group: research
   role: Research Assistant, BEHAVIOR project
   org: Stanford Vision and Learning Lab
   start: "2020-06"
   end: "2021-06"
+  link: "https://behavior.stanford.edu/"
 - id: section-leader
   group: teaching
   role: Senior Section Leader, CS 106A/B

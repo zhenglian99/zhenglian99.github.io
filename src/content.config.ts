@@ -13,6 +13,10 @@ const experience = defineCollection({
     start: month,
     end: month.optional(),
     note: z.string().optional(),
+    /** What the role was, a few short lines; shown when the row is opened. */
+    points: z.array(z.string()).optional(),
+    /** A page about the team, project or course. */
+    link: z.url().optional(),
   }),
 });
 

@@ -4,20 +4,57 @@
 // With a caption, the ledger gets its own small heading; without one, `id` names the heading already above it.
 // `next` marks a ledger that follows one with the same columns: it gets room above its caption, and its
 // column heads are read by screen readers but not printed again.
+// A row with `points` or a `link` opens beneath itself, as a folded note opens out: its role and organization are
+// the summary of a <details> in their cell, and the note sits under those two columns, the date left standing at
+// the top. The role is underlined with dots and, from 680px up, a small triangle hangs before it, turning down when
+// the note is open. Laid out shut, the row is exactly as a plain one. The table stays a table, so a screen reader
+// still reads each row's date and role together; the summary is a button that expands, named by its role,
+// organization and dates (two roles can share a title and an employer), and the points are a list (role="list":
+// Safari drops the role of a list drawn without markers). A row with neither stays plain text. Base.astro unfolds
+// the note smoothly, and lets a click on the date open the row too; without it the rows still open and close from
+// the role, at once. Paper shows the rows shut.
 import { keepCodes } from '../lib/content';
-interface Row { when: string; what: string; where: string; note?: string }
-interface Props { id: string; caption?: string; heads?: [string, string, string]; rows: Row[]; next?: boolean }
-const { id, caption, heads = ['Years', 'Role', 'Organization'], rows, next = false } = Astro.props;
+interface Row { when: string; what: string; where: string; note?: string; points?: string[]; link?: string }
+interface Props {
+  id: string; caption?: string; heads?: [string, string, string]; rows: Row[]; next?: boolean;
+  /** The name of a row's link, e.g. "Course page"; its address is set after it. */
+  linkText?: string;
+}
+const { id, caption, heads = ['Years', 'Role', 'Organization'], rows, next = false, linkText = 'Website' } = Astro.props;
+// The address as it is set after the link's name: no scheme or trailing slash, and free to break before each slash.
+const addr = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').split('/');
 ---
 {caption && <h3 class:list={['tcap', { next }]} id={id}>{caption}</h3>}
 <table class:list={['led', { quiet: next }]} aria-labelledby={id}>
   <thead><tr><th scope="col"><span>{heads[0]}</span></th><th scope="col"><div class="ro"><span>{heads[1]}</span><span class="ro2">{heads[2]}</span></div></th></tr></thead>
   <tbody>
-    {rows.map((r) => (
-      <tr>
-        <td class="d">{r.when}</td>
-        <td><div class="ro"><span>{keepCodes(r.what)}{r.note && <span class="sub">{r.note}</span>}</span><span class="o">{r.where}</span></div></td>
-      </tr>
-    ))}
+    {rows.map((r, i) => {
+      const note = r.note && <span class="sub">{r.note}</span>;
+      const rid = `${id}-${i}`;   // the summary, and with -d its date: its name is read from both
+      return r.points?.length || r.link ? (
+        <tr class="x">
+          <td class="d" id={`${rid}-d`}>{r.when}</td>
+          <td>
+            <details>
+              <summary id={rid} aria-labelledby={`${rid} ${rid}-d`}>
+                <span class="ro"><span><span class="rl">{keepCodes(r.what)}</span>{note}</span><span class="o">{r.where}</span></span>
+                <svg class="tri" aria-hidden="true" focusable="false" viewBox="0 0 5 7"><path d="M0 0L5 3.5L0 7Z"></path></svg>
+              </summary>
+              <div class="more">
+                {r.points?.length ? <ul class="pts" role="list">{r.points.map((p) => <li>{p}</li>)}</ul> : null}
+                {r.link && (
+                  <p class="lk"><a href={r.link}><span class="lt">{linkText}</span> <span class="ad">{addr(r.link).map((s, j) => (j ? <><wbr />/{s}</> : s))}</span></a></p>
+                )}
+              </div>
+            </details>
+          </td>
+        </tr>
+      ) : (
+        <tr>
+          <td class="d">{r.when}</td>
+          <td><div class="ro"><span>{keepCodes(r.what)}{note}</span><span class="o">{r.where}</span></div></td>
+        </tr>
+      );
+    })}
   </tbody>
 </table>

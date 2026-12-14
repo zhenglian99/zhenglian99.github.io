@@ -15,7 +15,7 @@ import { posts as getPosts, dateRange } from '../lib/content';
 import { ld } from '../lib/ld';
 
 const experience = (await getCollection('experience')).map((e) => e.data).sort((a, b) => b.start.localeCompare(a.start));
-const job = (e: (typeof experience)[number]) => ({ when: dateRange(e.start, e.end), what: e.role, where: e.org, note: e.note });
+const job = (e: (typeof experience)[number]) => ({ when: dateRange(e.start, e.end), what: e.role, where: e.org, note: e.note, points: e.points, link: e.link });
 const industry = experience.filter((e) => e.group === 'industry').map(job);
 const research = experience.filter((e) => e.group === 'research').map(job);
 const teaching = experience.filter((e) => e.group === 'teaching').map(job);
@@ -78,9 +78,9 @@ const graph = {
 
   <Section id="experience" zh="履历" labelledby="t-experience">
     <h2 class="h2" id="t-experience">Experience</h2>
-    <Ledger id="t-industry" caption="Industry" rows={industry} />
-    <Ledger id="t-research" caption="Research" rows={research} next />
-    <Ledger id="t-teaching" caption="Teaching" rows={teaching} next />
+    <Ledger id="t-industry" caption="Industry" rows={industry} linkText="Team page" />
+    <Ledger id="t-research" caption="Research" rows={research} next linkText="Project page" />
+    <Ledger id="t-teaching" caption="Teaching" rows={teaching} next linkText="Course page" />
   </Section>
 
   <Section id="education" zh="求学" labelledby="t-education">

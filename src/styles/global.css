@@ -102,7 +102,7 @@ img { max-width: 100%; height: auto; }
 
 a { color: var(--ink); text-decoration-color: var(--i52); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 a:hover { color: var(--red); text-decoration-color: var(--red); }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 /* Selected text: a pale cinnabar wash with the text kept in its own ink (browsers without light-dark() keep their own). */
 @supports (color: light-dark(#000, #fff)) {
   ::selection { background: light-dark(rgb(173 52 40 / .16), rgb(224 112 92 / .30)); color: var(--ink); }
@@ -767,6 +767,90 @@ main:focus { outline: none; }
 @media (width <= 359px) {
   #about .aside { width: 112px; }
 }
+
+/* 展开 Rows that open (Ledger.astro): a role with more to say is the summary of a <details>, and its note unfolds
+   beneath it, under the role and organization columns, as a folded note opens out. Shut, the row is laid out exactly
+   as every other; its signs are drawn over it, taking no room: the role is underlined with grey dots (links have a
+   solid line), and from 680px up a small grey triangle hangs before it, in the gutter after the date, where the
+   note's dots hang too; open, the triangle turns down over the note. Under the pointer, or reached with the keyboard,
+   the whole row takes a wash of ink, edge to edge between its hairlines, and the role, its dots and the triangle turn
+   cinnabar, as a link does. The points are marked with cinnabar dots (圈点, the dots a reader inks beside the lines
+   that matter). On paper the rows print shut, as plain rows, the notes left off. */
+.led summary { display: block; list-style: none; }
+.led summary::-webkit-details-marker { display: none; }
+.led .tri { display: none; }
+@media screen {
+  /* the summary takes its cell's padding, so the whole height of the row opens it; Base.astro lets the date open it too */
+  .led tr.x > td:last-child { padding-top: 0; padding-bottom: 0; }
+  .led summary { position: relative; padding: 5px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }   /* a tap shows itself by the unfolding */
+  .led td.tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  /* the dots under the role are the leader dots of the blog's list (.toc .ldr): a border, which every browser dots alike
+     (WebKit draws a dotted text-decoration solid), and on a line of text takes no room */
+  .led .rl { border-bottom: 1px dotted var(--i52); }
+  /* The triangle: 5 x 7px, 3px before the role (and at least 8px after the longest date), level with the middle of the
+     role's small letters. Open, it turns a quarter round to point down, its centre where it was. */
+  .led .tri { display: block; position: absolute; top: 14px; left: -8px; width: 5px; height: 7px; color: var(--i52); overflow: visible; }
+  .led .tri path { fill: currentColor; }
+  .led [open]:not(.shut) .tri { transform: rotate(90deg); }
+  .led [open] .tri { color: var(--i70); }   /* under the hover and focus colours below, which outrank it */
+  /* The wash is the row's own box: it starts and ends with the row's hairlines, at the page's edges. */
+  .led tr.x > td { background: var(--wash); }   /* --wash is set only on a row being pointed at or reached; elsewhere none */
+  .led tr.x:has(summary:focus-visible) { --wash: color-mix(in srgb, var(--ink) 4%, transparent); }
+  .led tr.x:has(summary:focus-visible) .rl { color: var(--red); border-bottom-color: var(--red); }
+  .led tr.x:has(summary:focus-visible) .tri { color: var(--red); }
+  @media (hover: hover) {
+    .led tr.x:has(summary:hover, td.tap:hover) { --wash: color-mix(in srgb, var(--ink) 4%, transparent); }
+    .led tr.x:has(summary:hover, td.tap:hover) .rl { color: var(--red); border-bottom-color: var(--red); }
+    .led tr.x:has(summary:hover, td.tap:hover) .tri { color: var(--red); }
+  }
+  /* The keyboard's ring goes round the whole row: the site's ring, 2px of cinnabar, laid on the row's own rules above
+     and below it, and 3px out from its ends, as a link's ring stands 3px out from the link. Drawn in two halves, one on
+     each cell. Browsers without :has() keep the ring on the summary (the rule near the top of this file). */
+  @supports selector(:has(a)) {
+    .led summary:focus-visible { outline: none; }
+    .led tr.x > td { position: relative; }
+    .led tr.x:has(summary:focus-visible) > td::after { content: ''; position: absolute; top: -1px; bottom: 0; left: 0; right: 0; border: solid var(--red); border-width: 2px 0; pointer-events: none; }
+    .led tr.x:has(summary:focus-visible) > td:first-child::after { left: -5px; border-left-width: 2px; }
+    .led tr.x:has(summary:focus-visible) > td:last-child::after { right: -5px; border-right-width: 2px; }
+  }
+  /* The note: hung 16px into the date column's gutter, so a clip while it unfolds (Base.astro, .moving) keeps the dots,
+     which hang under the triangle. It keeps its lines' margins inside it (flow-root), as it must while clipped, so it
+     is as tall at rest as when it stops moving: a note with a link and no points would otherwise end its unfolding
+     with a 5px jump. Under large text a long word or address breaks inside the column, as the heads do, rather than
+     push the ledger past the page; at the page's own size everything fits as it is. */
+  .led .more { display: flow-root; margin-left: -16px; padding: 0 0 8px 16px; overflow-wrap: anywhere; }
+  .led .more.moving { overflow: hidden; }
+  .led .pts { list-style: none; margin: 0; padding: 0; max-width: 34em; font-size: 16px; line-height: 23px; color: var(--i86); text-wrap: pretty; }
+  .led .pts li { position: relative; }
+  .led .pts li + li { margin-top: 2px; }
+  .led .pts li::before { content: ''; position: absolute; top: 10px; left: -8px; width: 4px; height: 4px; border-radius: 50%; background: var(--red); }
+  .led .lk { margin: 5px 0 0; font-size: 16px; line-height: 23px; }
+  .led .lk:first-child { margin-top: 0; }   /* a link alone stands where a first point would */
+  .led .lk a { text-decoration: none; word-spacing: .25em; }   /* the space before the address a little wider */
+  .led .lk :is(.lt, .ad) { word-spacing: normal; }
+  .led .lk .lt { text-decoration: underline; text-decoration-color: var(--i52); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+  .led .lk a:hover .lt { text-decoration-color: var(--red); }
+  .led .lk .ad { display: inline-block; font: 12px/1.4 var(--mono); letter-spacing: -.01em; color: var(--i70); }   /* kept whole on a line where it fits */
+  .led .lk a:hover .ad { color: var(--red); }
+  @media (width < 680px) {
+    .led .tri { display: none; }   /* the gutter after a phone's dates can be as narrow as its 10px padding: no room for it */
+    .led .more { margin-left: -12px; padding-left: 12px; }
+    .led .pts, .led .lk { font-size: 15px; line-height: 22px; }   /* a size under the role, which is 16px here */
+    .led .pts li::before { top: 9.5px; left: -10px; }
+  }
+  /* Forced colours repaint backgrounds, which would erase the dots: keep them, and the triangle, in the theme's text
+     colour. */
+  @media (forced-colors: active) {
+    .led .pts li::before { forced-color-adjust: none; background: CanvasText; }
+    .led .tri path { fill: CanvasText; }   /* in every state: the ring shows which row is reached */
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .led .tri { transition: transform .22s cubic-bezier(.3, .7, .2, 1), color .2s; }
+    .led tr.x > td { transition: background-color .15s; }
+  }
+}
+/* On paper the rows print shut, the note left off: the résumé is the same one page as without it. */
+@media print { .led .more { display: none; } }
 
 /* The book on the desk: the dark grain, no frame where the margins are too narrow, and plain paper when contrast matters most */
 @supports (color: light-dark(#000, #fff)) {
