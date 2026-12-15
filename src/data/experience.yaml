@@ -29,13 +29,27 @@
   start: "2021-06"
   end: "2021-09"
 
+- id: cs103-lecturer-2025
+  group: teaching
+  role: Lecturer, CS 103
+  org: Stanford University
+  start: "2025-06"
+  end: "2025-08"
+  link: "https://web.stanford.edu/class/archive/cs/cs103/cs103.1258/"
+- id: cs103-lecturer-2024
+  group: teaching
+  role: Lecturer, CS 103
+  org: Stanford University
+  start: "2024-06"
+  end: "2024-08"
+  link: "https://web.stanford.edu/class/archive/cs/cs103/cs103.1248/"
 - id: cs103-head-ta
   group: teaching
   role: Head TA, CS 103
   org: Stanford University
   start: "2022-09"
   end: "2022-12"
-  link: "https://cs103.stanford.edu"
+  link: "https://web.stanford.edu/class/archive/cs/cs103/cs103.1232/"
 - id: cs103-ta
   group: teaching
   role: TA, CS 103
