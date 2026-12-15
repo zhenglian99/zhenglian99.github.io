@@ -5,14 +5,28 @@
 :root {
   color-scheme: light dark;
   --paper: light-dark(#f4eee2, #161d29);
-  /* The page as an open book on a desk: the paper colour with a faint grain tile; beside the text, the printed border
+  /* The page as an open book on a desk: a leaf of Xuan paper (below); beside the text, the printed border
      of a woodblock page (左右双边: a thin rule inside, a thick one outside), which closes under the text at the
      page's end, where the leaf winds onto its rod (the leaf wound on its rod, near the bottom of this file); and the
      paper beyond it a shade apart
      (darker by day, lighter at night). */
   --frame: rgb(28 37 51 / .15);   /* not light-dark(): some browsers reject it inside gradients; dark is set below */
   --desk: rgb(28 37 51 / .035);
-  --grain: url(/tex/silan-light.webp);
+  --grain: url(/tex/silan-light.webp);   /* the desk's: a grain too faint to see, so the desk reads as flat */
+  /* 宣纸 The leaf is Xuan paper, as it lies on the desk under a low light from the upper left (the stone's and the
+     knobs' light): three tiles that scripts/xuan_paper.py draws, laid one over another, the leaf's own colour on
+     average. The formation (--xf), the clouds of denser and thinner paper a sheet shows against the light, a few mm to
+     a few cm across, where the thinner paper takes a little of the desk's tone through it; the tooth (--xt), the ends
+     of fibres standing a little proud of the surface, each catching the light with a hair of shadow beyond it; and a
+     sparse scatter of fine short fibres lying on it (--xb), lighter than the sheet, each casting a thin shadow. Their
+     sizes (1196, 151 and 607px) share no factor, so the three line up again only every 1196 x 151 x 607px. The fine
+     two are drawn at twice their size, for sharp screens; the formation, which has nothing finer than a few pixels,
+     at a quarter, and the browser enlarges it smoothly. Only the leaf and its roll are this paper: the desk stays
+     flat, so the leaf reads as a sheet laid on it. By night the same sheet in the night's tones (below), and none on
+     paper. */
+  --xf: url(/tex/xuan-form-light.webp);
+  --xt: url(/tex/xuan-tooth-light.webp);
+  --xb: url(/tex/xuan-fibre-light.webp);
   --gut: 32px;    /* the frame sits this far outside the text */
   /* The paper under the closing double rule, where the page ends: a deep bottom margin; from 1100px up the gutter,
      the border's thin bottom rule, the blank paper, the roll and the desk (--dd) take it (the leaf wound on its rod,
@@ -85,10 +99,10 @@ body::before {
     /* each margin, drawn from the text outward: thin rule, gap, thick rule, then the desk to the window's edge */
     linear-gradient(to left, var(--frame) 0 1px, transparent 1px 5px, var(--frame) 5px 7px, var(--desk) 7px),
     linear-gradient(to right, var(--frame) 0 1px, transparent 1px 5px, var(--frame) 5px 7px, var(--desk) 7px),
-    var(--grain);
-  background-position: left top, right top, 0 0;
-  background-size: var(--mw) 100%, var(--mw) 100%, 240px 240px;
-  background-repeat: no-repeat, no-repeat, repeat;
+    var(--xb), var(--xt), var(--xf);   /* the paper (no desk below 1100px: the leaf fills the window) */
+  background-position: left top, right top, 0 0, 0 0, 0 0;
+  background-size: var(--mw) 100%, var(--mw) 100%, 607px 607px, 151px 151px, 1196px 1196px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat, repeat;
 }
 body {
   margin: 0;
@@ -852,13 +866,25 @@ main:focus { outline: none; }
 /* On paper the rows print shut, the note left off: the résumé is the same one page as without it. */
 @media print { .led .more { display: none; } }
 
-/* The book on the desk: the dark grain, no frame where the margins are too narrow, and plain paper when contrast matters most */
+/* The book on the desk: the dark grain and paper, no frame where the margins are too narrow, and plain paper when
+   contrast matters most */
 @supports (color: light-dark(#000, #fff)) {
-  @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --grain: url(/tex/silan-dark.webp); --frame: rgb(244 238 226 / .15); --desk: rgb(244 238 226 / .035); } }
-  :root[data-theme='dark'] { --grain: url(/tex/silan-dark.webp); --frame: rgb(244 238 226 / .15); --desk: rgb(244 238 226 / .035); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --grain: url(/tex/silan-dark.webp); --frame: rgb(244 238 226 / .15); --desk: rgb(244 238 226 / .035);
+      --xf: url(/tex/xuan-form-dark.webp); --xt: url(/tex/xuan-tooth-dark.webp); --xb: url(/tex/xuan-fibre-dark.webp);
+    }
+  }
+  :root[data-theme='dark'] {
+    --grain: url(/tex/silan-dark.webp); --frame: rgb(244 238 226 / .15); --desk: rgb(244 238 226 / .035);
+    --xf: url(/tex/xuan-form-dark.webp); --xt: url(/tex/xuan-tooth-dark.webp); --xb: url(/tex/xuan-fibre-dark.webp);
+  }
 }
 @media (width < 1100px) { :root { --mw: 0px; } }
-@media (prefers-contrast: more), (forced-colors: active) { body::before { content: none; } }
+@media (prefers-contrast: more), (forced-colors: active) {
+  body::before { content: none; }
+  html body::before { background-image: none; }   /* nor its tiles fetched (Chromium would): as specific as it takes to win over the leaf's rule below */
+}
 /* Forced colours (Windows contrast themes) repaint backgrounds as the page's own background, which would erase the
    marks drawn as filled shapes: the fishtails beside the headings and the current contents entry, and the thread.
    Keep them, in the theme's text colour (the thread's rest in its grey), and underline the current entry as well. */
@@ -953,12 +979,23 @@ main:focus { outline: none; }
       linear-gradient(to right, transparent calc(var(--l) - 7px), var(--frame) calc(var(--l) - 7px) calc(var(--r) + 7px), transparent calc(var(--r) + 7px)),   /* the edge turned under the roll */
       var(--roll),   /* the paper turning round the rod; its ends lie under the collars */
       linear-gradient(var(--desk), var(--desk)),   /* the desk under the roll */
+      var(--xb), var(--xt), var(--xf),   /* the leaf's paper, inside the box's padding: the leaf and its roll */
       var(--grain);
+    /* The box's padding is the desk, beside the leaf (out from its edges, the thick rules) and under its roll; its
+       content box is the leaf and the roll. The paper is drawn only there, from the leaf's top left corner, so the
+       sheet keeps its fibres where they are as the window is resized; every other layer still takes the whole box. */
+    padding: 0 calc(var(--mw) - 7px) var(--dd);
     background-size:
       100% calc(100% - var(--t) - var(--dt) - 1px), 100% calc(100% - var(--dd) - 2px), 100% calc(100% - var(--dd)),
-      100% 1px, 100% 2px, calc(100% - 2 * var(--mw) + 14px) calc(var(--rd) - 2px), 100% var(--dd), 240px 240px;
-    background-position: 0 0, 0 0, 0 0, left bottom calc(var(--t) + var(--dt)), left bottom var(--dd), center bottom calc(var(--dd) + 2px), left bottom, 0 0;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+      100% 1px, 100% 2px, calc(100% - 2 * var(--mw) + 14px) calc(var(--rd) - 2px), 100% var(--dd),
+      607px 607px, 151px 151px, 1196px 1196px, 240px 240px;
+    background-position: 0 0, 0 0, 0 0, left bottom calc(var(--t) + var(--dt)), left bottom var(--dd), center bottom calc(var(--dd) + 2px), left bottom,
+      0 0, 0 0, 0 0, 0 0;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat;
+    background-origin: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box,
+      content-box, content-box, content-box, padding-box;
+    background-clip: border-box, border-box, border-box, border-box, border-box, border-box, border-box,
+      content-box, content-box, content-box, border-box;
     box-shadow: 0 1px var(--desk);   /* the desk runs on into the part-pixel row past the body's end; a shadow adds no scroll */
   }
 }
@@ -1019,9 +1056,19 @@ body::after, .ur-roll::after {
       linear-gradient(to right, var(--frame) 2px, transparent 2px calc(100% - 2px), var(--frame) calc(100% - 2px)) top / 100% calc(100% - 2px) no-repeat,   /* the leaf's edges, down its ends */
       linear-gradient(var(--frame), var(--frame)) bottom / 100% 2px no-repeat,   /* the edge turned under it */
       var(--roll) top / 100% calc(100% - 2px) no-repeat,
-      var(--grain) 0 0 / 240px 240px var(--paper);
+      /* the leaf's paper; where the roll comes to rest on the page's roll, set as the page's paper lies there (--ur-py,
+         the script), so that nothing changes as it hands over */
+      var(--xb) 0 var(--ur-py, 0px) / 607px 607px, var(--xt) 0 var(--ur-py, 0px) / 151px 151px,
+      var(--xf) 0 var(--ur-py, 0px) / 1196px 1196px var(--paper);
   }
-  html.ur .ur-roll::before {   /* the desk still to be covered */
+  /* WebKit draws every scaled image on the page at low quality for a moment once one is painted at a new size (its
+     image quality controller), and the scaled paper on the moving roll sets it off: the portrait and the leaf would
+     sharpen a second after the opening. optimizeQuality keeps the roll out of it. Not in Firefox, which takes the value
+     too and draws the roll's paper a few levels apart from the leaf's with it; Chromium ignores it. */
+  @supports (image-rendering: optimizeQuality) and (not (-moz-appearance: none)) {
+    html.ur .ur-roll { image-rendering: optimizeQuality; }
+  }
+  html.ur .ur-roll::before {   /* the desk still to be covered: the flat desk beside the leaf, so they meet without a seam */
     content: ''; position: absolute; top: 100%; left: 0; right: 0; height: 100vh;
     background: linear-gradient(var(--desk), var(--desk)), var(--grain) 0 0 / 240px 240px var(--paper);
   }
@@ -1065,6 +1112,7 @@ body::after, .ur-roll::after {
   :root:not([data-theme]), :root[data-theme] {
     color-scheme: light; background-color: #f4eee2;
     --grain: url(/tex/silan-light.webp); --frame: rgb(28 37 51 / .15); --desk: rgb(28 37 51 / .035);
+    --xf: none; --xt: none; --xb: none;   /* the sheet it is printed on is the paper */
     --side: 0px;    /* the sheet has its own margins, as at the foot */
     --secb: 14px;
   }

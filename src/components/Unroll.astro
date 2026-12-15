@@ -79,6 +79,7 @@ const { part } = Astro.props;
         r.style.removeProperty('--ur-k');
         el.style.removeProperty('opacity');
         el.style.removeProperty('pointer-events');
+        el.style.removeProperty('--ur-py');
         r.classList.remove('ur', 'ur-at', 'ur-set');
         anims.forEach(function (a) { a.cancel(); });
         // The contacts' own a frame later, once .ur is off: taken off in the same go, Firefox starts the contacts'
@@ -197,6 +198,8 @@ const { part } = Astro.props;
             // on the window's pixel grid (to), where the page's roll is drawn too: so it is drawn exactly as that is.
             // (Half a pixel goes up, as Chromium draws the page's roll: down the window would be a pixel below it.)
             var back = 240, to = Math.ceil(land * devicePixelRatio - .5) / devicePixelRatio, D = to - y0, b = 2;
+            // Its paper set as the page's lies where it comes to rest (global.css, --ur-py), so the two are one sheet.
+            el.style.setProperty('--ur-py', -(to + scrollY) + 'px');
             run = away ? 760 : 1150;
             T = run + back;
             ease = function (t) {

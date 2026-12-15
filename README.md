@@ -7,6 +7,7 @@ The design is 书斋, "Scholar's study": a Western fine-press page with the prop
 - **Opening:** the home page opens as a hanging scroll is opened and sealed. Its roll lies across the top of the window and rolls down it, leaving the leaf behind it, then rolls out at the foot, or comes to rest as the page's own roll where the page's end is in view; on a phone it lies across the window, its knobs at the edges. The contents, the reading thread, the seals and the address in the margins are set down once it has passed them. Then the name's seal is pressed beside the name as the roll goes (`intro` on `Base` in `src/pages/index.astro`). It is over in about two seconds. It plays when the page is opened from elsewhere or reloaded, not on Back or Forward or from the site's own pages. A click, a key, the wheel or a touch ends it at once; a click on what it has not shown yet only ends it. With reduced motion, or without JavaScript, the page simply shows.
 - **The ending:** the page closes as it opened: 卷终 ("end of the volume") and an upturned fishtail stand on the closing double rule. On wide screens the printed border then closes, and the leaf ends as a hanging scroll does: its paper winds round the bottom rod, so only the roll and the two ink knobs show, lying on the desk.
 - **The desk:** on wide screens an inkstone lies in the left margin under the GitHub and LinkedIn seals, a brush resting across it and the seals' hairline running down into its ink. In the right margin the email address is set vertically as a signature, with a small envelope seal under it; it is a mail link. In a window tall enough, the seals with the stone and the address with its seal stay in place as the page scrolls, the two seals level. In a short window the address keeps to the window's foot instead, its seal coming level with the LinkedIn seal only at the page's end; in a shorter one still, or beside a long contents list, the seals do too, and the stone shows only as the page ends.
+- **Paper:** the leaf is Xuan paper, as it lies under a low light from the upper left: faint clouds where the sheet is thinner, the tooth of its surface, and a sparse scatter of fibres lying on it; by night the same sheet in the night's tones. On wide screens the desk around it stays flat, so the leaf reads as a sheet laid on it. On paper it prints plain.
 - **Color:** a five-tone ink scale taken from the favicon, with cinnabar kept for seals, margin notes and the links you point at (links are ink, underlined in grey).
 
 ## Run it
@@ -32,7 +33,7 @@ npm run check     # types and content schemas
 | Education (one row per degree) | `src/data/education.yaml` |
 | Blog posts | `src/content/blog/*.md(x)` |
 | Colors, type, layout | `src/styles/global.css` |
-| Paper texture (grain tiles; the double frame and the shaded margins are CSS) | `public/tex/` |
+| Paper texture: the leaf's Xuan paper, three tiles by day and three by night (`xuan-*.webp`, drawn by `scripts/xuan_paper.py`), and the desk's faint grain (`silan-*.webp`); the double frame and the shaded margins are CSS | `public/tex/` |
 | Portrait | `src/assets/portrait.jpg` |
 | Link preview cards (drawn by `scripts/og_cards.py`) | `public/og.jpg`, `public/og/` |
 | What search engines read (structured data) | `src/lib/ld.ts`, the home page and `src/pages/blog/[slug].astro` |
@@ -99,6 +100,16 @@ After you add a new Chinese character, re-cut the subset (requires `pip install 
 ```bash
 python3 scripts/subset_fonts.py --zh XuandongKaishu.ttf
 ```
+
+## Paper
+
+The leaf's paper is three tiles a theme in `public/tex/` (`xuan-form-*`, `xuan-tooth-*`, `xuan-fibre-*`), drawn by `scripts/xuan_paper.py` and committed, so a build never runs it. To change the paper, edit the script and draw them again (requires `pip install numpy pillow`); `--preview DIR` also writes each tile 3 x 3, to look for seams, and the three laid together:
+
+```bash
+python3 scripts/xuan_paper.py --preview /tmp/xuan
+```
+
+The tiles' sizes are written out in `src/styles/global.css` too (at `--xf`): change them together.
 
 ## Email address
 
