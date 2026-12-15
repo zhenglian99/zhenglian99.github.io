@@ -78,6 +78,7 @@ const { part } = Astro.props;
         if (box) box.remove();
         r.style.removeProperty('--ur-k');
         el.style.removeProperty('opacity');
+        el.style.removeProperty('pointer-events');
         r.classList.remove('ur', 'ur-at', 'ur-set');
         anims.forEach(function (a) { a.cancel(); });
         // The contacts' own a frame later, once .ur is off: taken off in the same go, Firefox starts the contacts'
@@ -99,9 +100,12 @@ const { part } = Astro.props;
         if (cutting) return;
         cutting = true;
         if (box) setSeal();
-        // Out of view at the foot (rolled out, or with only the last of its way to go), the roll goes at once: a window
-        // made taller now must not bring it back into view. (At rest it has gone already, handed over.)
-        if (gone || (outAt && el.getBoundingClientRect().top >= outAt)) el.style.opacity = '0';
+        // Out of view at the foot (rolled out, or stepped out of sight on its way down: see go()), the roll goes at once
+        // and takes no press. (At rest it has gone already, handed over.)
+        if (gone || (outAt && el.getBoundingClientRect().top >= outAt)) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+        }
         if (box && gone) return after(0, done);
         anims.forEach(function (a) { a.pause(); });
         desk.forEach(function (a) { a.effect.updateTiming({ delay: Math.min(a.effect.getTiming().delay, a.currentTime || 0) }); });
@@ -208,6 +212,19 @@ const { part } = Astro.props;
             ease = function (t) { return y0 + (far - y0) * (1 - Math.pow(1 - t / Tv, K)); };
           }
           for (i = 0; i <= n; i++) kf.push({ transform: 'translateY(' + ease(T * i / n).toFixed(2) + 'px)', offset: i / n });
+          // To leave, the moment its knobs' tops have left the window, as drawn (between two of the steps above), it
+          // steps far down in the same move, out of any window made taller: so a frame drawn at a window's new size
+          // before the page hears of the resize (Firefox draws one) shows nothing there, and nothing shown lies under
+          // it. The step is part of its one animation, so up to that moment it is drawn exactly as before.
+          if (!rest) {
+            var yk = function (j) { return parseFloat(kf[j].transform.slice(11)); }, yo = vh - kt;
+            for (var j = 1; j <= n; j++) if (yk(j) >= yo) {
+              var o = (j - 1 + (yo - yk(j - 1)) / (yk(j) - yk(j - 1))) / n;
+              for (var q = j; q <= n; q++) kf[q] = { transform: 'translateY(' + (yk(q) + 1e4).toFixed(2) + 'px)', offset: kf[q].offset };
+              kf.splice(j, 0, { transform: 'translateY(' + yo + 'px)', offset: o }, { transform: 'translateY(' + (yo + 1e4) + 'px)', offset: o });
+              break;
+            }
+          }
           clearTimeout(window.urSafe);
           window.urSafe = setTimeout(done, T + 2600);
           addEventListener('scroll', moved, { passive: true });
